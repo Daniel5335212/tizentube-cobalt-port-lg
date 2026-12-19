@@ -66,6 +66,24 @@ const STRINGS: Record<Lang, Record<string, string>> = {
     'choice.language.pt-BR': 'Português (Brasil)',
     'choice.language.en': 'English',
 
+    // Configurações nativas do YouTube
+    'native.title': 'Configurações do TizenTube',
+    'native.summary': 'Anúncios, SponsorBlock, codec, animações e sidebar',
+    'native.modalSubtitle': 'YouTube AdFree PT-BR',
+    'native.on': 'Ativado',
+    'native.off': 'Desativado',
+    'native.reloading': 'Recarregando o app para aplicar...',
+    'native.sidebar.title': 'Canais na sidebar',
+    'native.sidebar.summary':
+      'Para adicionar: abra um canal e use o botão "Adicionar o canal na sidebar".',
+    'native.sidebar.empty': 'Nenhum canal adicionado ainda',
+    'native.sidebar.remove': 'OK para remover da sidebar',
+    'native.sidebar.add': 'Adicionar o canal na sidebar',
+    'native.sidebar.removeBtn': 'Remover o canal da sidebar',
+    'native.sidebar.updated': 'Sidebar atualizada',
+    'native.sidebar.updatedSub': 'Se não aparecer, saia e abra o app de novo.',
+    'native.animFlags': 'Animações: {0} recursos internos ativados',
+
     // Avisos
     'hint.videoCodec':
       'H.264 costuma limitar a 1080p. A mudança de codec recarrega o app.'
@@ -118,6 +136,23 @@ const STRINGS: Record<Lang, Record<string, string>> = {
     'choice.language.auto': 'Automatic',
     'choice.language.pt-BR': 'Português (Brasil)',
     'choice.language.en': 'English',
+
+    'native.title': 'TizenTube Settings',
+    'native.summary': 'Ads, SponsorBlock, codec, animations and sidebar',
+    'native.modalSubtitle': 'YouTube AdFree PT-BR',
+    'native.on': 'On',
+    'native.off': 'Off',
+    'native.reloading': 'Reloading the app to apply...',
+    'native.sidebar.title': 'Channels in sidebar',
+    'native.sidebar.summary':
+      'To add one: open a channel and use the "Add channel to sidebar" button.',
+    'native.sidebar.empty': 'No channels added yet',
+    'native.sidebar.remove': 'Press OK to remove from the sidebar',
+    'native.sidebar.add': 'Add channel to sidebar',
+    'native.sidebar.removeBtn': 'Remove channel from sidebar',
+    'native.sidebar.updated': 'Sidebar updated',
+    'native.sidebar.updatedSub': 'If it does not show up, restart the app.',
+    'native.animFlags': 'Animations: {0} internal features enabled',
 
     'hint.videoCodec':
       'H.264 usually caps playback at 1080p. Changing codec reloads the app.'

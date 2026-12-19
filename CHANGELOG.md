@@ -2,6 +2,13 @@
 
 O histórico do projeto original (até a v0.5.3) está em [CHANGELOG.upstream.md](CHANGELOG.upstream.md).
 
+## 0.7.0
+
+- Nova entrada **Configurações do TizenTube** dentro de Configurações do YouTube TV, com todas as opções do app.
+- Novo botão **Adicionar o canal na sidebar** nas páginas de canal e lista **Canais na sidebar** nas configurações.
+- Animações completas agora também ligam as flags internas de animação e transição do YouTube TV.
+- Técnica baseada no TizenTube (GPL-3.0), em `src/native/`.
+
 ## 0.6.0
 
 Primeira versão do fork, baseada em `webosbrew/youtube-webos` v0.5.3.

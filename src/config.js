@@ -31,7 +31,10 @@ const configOptions = new Map([
   [
     'language',
     { default: 'auto', choices: ['auto', 'pt-BR', 'en'], reload: true }
-  ]
+  ],
+  // Canais fixados na sidebar: [{ browseId, title }]. Sem tela própria no
+  // painel verde; é gerenciada pelas configurações nativas.
+  ['sidebarChannels', { default: [], hidden: true }]
 ]);
 
 const defaultConfig = (() => {
@@ -93,6 +96,11 @@ export function configGetChoices(key) {
 
 export function configGetChoiceLabel(key, value) {
   return t(`choice.${key}.${value}`);
+}
+
+/** Opções com tela própria não aparecem na lista comum de opções. */
+export function configIsHidden(key) {
+  return configExists(key) && !!configOptions.get(key).hidden;
 }
 
 /** Se a mudança desta opção exige recarregar o app para valer. */

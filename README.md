@@ -9,11 +9,13 @@ YouTube sem anúncios para TVs **LG webOS**, em português do Brasil, com **sele
 
 ## O que tem de diferente do original
 
-| Recurso                 | Detalhe                                                                                                               |
-| ----------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| Interface em PT-BR      | Tela de configurações, notificações e categorias do SponsorBlock. O idioma segue a TV, ou você escolhe em **Idioma**. |
-| **Codec de vídeo**      | `Automático`, `H.264 / AVC` ou `VP9 (sem AV1)`. Veja abaixo.                                                          |
-| **Animações completas** | Liga ou desliga o modo de animação completa da interface do YouTube TV (padrão: ligado).                              |
+| Recurso                   | Detalhe                                                                                                               |
+| ------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| Interface em PT-BR        | Tela de configurações, notificações e categorias do SponsorBlock. O idioma segue a TV, ou você escolhe em **Idioma**. |
+| **Codec de vídeo**        | `Automático`, `H.264 / AVC` ou `VP9 (sem AV1)`. Veja abaixo.                                                          |
+| **Animações completas**   | Liga ou desliga o modo de animação completa da interface do YouTube TV (padrão: ligado).                              |
+| **Configurações nativas** | Entrada **Configurações do TizenTube** dentro de _Configurações_ do próprio YouTube TV, com todas as opções.          |
+| **Canais na sidebar**     | Botão **Adicionar o canal na sidebar** na página de cada canal; a lista é gerenciada nas configurações nativas.       |
 
 Todo o resto (bloqueio de anúncios, SponsorBlock, miniaturas melhores, remover Shorts, modo somente áudio) continua igual ao original.
 
@@ -34,9 +36,17 @@ Notas:
 - Mudar o codec **recarrega o app**, porque o YouTube só consulta os codecs no início.
 - Codec com mais de 1080p (4K) costuma exigir VP9 ou AV1.
 
+### Configurações dentro do YouTube
+
+Abra **Configurações** do YouTube TV: a primeira categoria é **Configurações do TizenTube**. Lá ficam todas as opções (anúncios, SponsorBlock, codec, animações, idioma...) e **Canais na sidebar**. O painel antigo do botão verde continua funcionando.
+
+Para fixar um canal na sidebar, abra a página do canal e use **Adicionar o canal na sidebar**. A sidebar é relida quando o app abre; se o canal não aparecer na hora, saia e entre de novo.
+
+Esse recurso intercepta as respostas internas do YouTube TV (técnica do TizenTube). Se o YouTube mudar a estrutura interna, a entrada pode sumir das configurações; o resto do app segue funcionando e o painel do botão verde serve de reserva.
+
 ### Animações
 
-O app abre o YouTube TV com `env_forceFullAnimation=1`, que força a interface animada completa mesmo em TVs que o YouTube considera fracas. Em **Animações completas** você pode desligar isso se a interface estiver pesada. O app recarrega ao mudar.
+O app abre o YouTube TV com `env_forceFullAnimation=1`, que força a interface animada completa mesmo em TVs que o YouTube considera fracas. Além disso, com a opção ligada, o app ativa as flags internas de animação e transição do YouTube TV que vêm desligadas em TVs "fracas" (o console registra quais em `window.__afAnimFlags`). Em **Animações completas** você pode desligar tudo se a interface estiver pesada. O app recarrega ao mudar.
 
 ## Baixar o IPK
 
@@ -84,6 +94,7 @@ ssh root@IP_DA_TV 'sh -s' < tools/probe-tv.sh > probe.txt 2>&1
 ## Créditos
 
 - [webosbrew/youtube-webos](https://github.com/webosbrew/youtube-webos) e colaboradores, pela base.
+- [reisxd/TizenTube](https://github.com/reisxd/TizenTube) (GPL-3.0), de onde vem a técnica das configurações nativas e da sidebar (`src/native/`).
 - [SponsorBlock](https://sponsor.ajay.app), pelos dados de segmentos.
 
 Este projeto não é afiliado ao YouTube, à Google nem à LG.
