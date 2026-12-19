@@ -30,13 +30,25 @@ echo "nproc: $(nproc 2>/dev/null)"
 grep -E 'MemTotal|MemAvailable|SwapTotal' /proc/meminfo
 df -h / /tmp /media/developer 2>/dev/null
 
+sec "Memoria em detalhe (rode com o YouTube TOCANDO um video)"
+free -m 2>/dev/null
+cat /proc/swaps 2>/dev/null
+cat /proc/pressure/memory 2>/dev/null
+echo "-- maiores consumidores"
+top -b -n 1 2>/dev/null | head -30
+echo "-- /media/developer"
+readlink -f /media/developer 2>/dev/null
+df -h /media/developer /media/developer/apps 2>/dev/null
+
 sec "Userland: 32 ou 64 bits, ABI"
 elf_info /bin/sh
 elf_info /bin/busybox
 elf_info /lib/libc.so.6
-ls -la /lib/ld-* /lib/libc-* /lib/libc.so* /lib/libstdc++.so* /lib/libgcc_s.so* 2>/dev/null
+ls -la /lib/ld-* /lib/libc-* /lib/libc.so* /lib/libgcc_s.so* /lib/libstdc++* /usr/lib/libstdc++* 2>/dev/null
 echo "-- versoes GLIBCXX (limite de libstdc++ da TV)"
-strings /lib/libstdc++.so.6 2>/dev/null | grep '^GLIBCXX_' | sort -V | tail -3
+for l in /lib/libstdc++.so.6 /usr/lib/libstdc++.so.6; do
+  [ -r "$l" ] && { echo "$l"; strings "$l" 2>/dev/null | grep '^GLIBCXX_' | sort -V | tail -3; }
+done
 echo "-- versoes GLIBC"
 strings /lib/libc.so.6 2>/dev/null | grep -E '^GLIBC_[0-9]' | sort -V | tail -3
 
@@ -62,17 +74,28 @@ ls -la /usr/bin/jailer 2>/dev/null
 id
 ls /media/developer/apps/usr/palm/applications 2>/dev/null | head -30
 
+sec "Apps homebrew: tamanhos e o app Chromium"
+du -sk /media/developer/apps/usr/palm/applications/* 2>/dev/null | sort -n | tail -8
+for a in io.github.sarahahzub.chromium io.github.devic021.openhome; do
+  d=/media/developer/apps/usr/palm/applications/$a
+  [ -d "$d" ] && { echo "--- $a"; cat "$d/appinfo.json" 2>/dev/null; ls -la "$d" | head -30; }
+done
+
 sec "Apps YouTube instalados"
 for d in /usr/palm/applications/youtube* \
          /media/developer/apps/usr/palm/applications/youtube* \
          /mnt/otncabi/usr/palm/applications/youtube*; do
   [ -d "$d" ] || continue
   echo "--- $d"; ls -la "$d"; cat "$d/appinfo.json" 2>/dev/null
+  echo "-- conteudo (3 niveis)"; find "$d" -maxdepth 3 2>/dev/null | head -60
 done
+echo "-- servicos/apps relacionados a YouTube/Cobalt em qualquer lugar"
+find /usr /mnt /opt -maxdepth 6 -iname '*youtube*' 2>/dev/null | head -40
 
 sec "Cobalt: binarios, libs e versao"
-find / -xdev \( -name 'libcobalt*' -o -name 'cobalt' -o -name 'loader_app*' -o -name '*evergreen*' \) 2>/dev/null | head -40
-for f in $(find / -xdev \( -name 'libcobalt.so*' -o -name 'cobalt' \) -type f 2>/dev/null | head -4); do
+CSEARCH="/usr /mnt /opt /media /var /home"
+find $CSEARCH -maxdepth 8 \( -name 'libcobalt*' -o -name 'cobalt' -o -name 'loader_app*' -o -name '*evergreen*' -o -name 'libstarboard*' \) 2>/dev/null | head -40
+for f in $(find $CSEARCH -maxdepth 8 \( -name 'libcobalt.so*' -o -name 'cobalt' \) -type f 2>/dev/null | head -4); do
   echo "--- $f"; ls -la "$f"; elf_info "$f"
   strings "$f" 2>/dev/null | grep -Ei 'cobalt/[0-9]|[0-9]+\.lts\.[0-9]+|SB_API|starboard.*version|evergreen' | sort -u | head -15
 done
