@@ -11,6 +11,40 @@ Alvo: TVs LG **webOS 6 a 8** com root. Base: [`reisxd/TizenTubeCobalt`](https://
 5. **Wayland da LG é instável entre versões.** Os opcodes das extensões da webOS mudam de uma versão para outra sem mudar a versão da interface, então os stubs gerados numa TV chamam o opcode errado em outra. A solução da comunidade é resolver os opcodes em tempo de execução (`webosbrew/wayland-protocols`).
 6. **libstdc++ da TV pode ser antiga.** Há relatos de apps nativos falhando por falta de `GLIBCXX_3.4.21`. O Cobalt usa a libc++ do próprio Chromium, então o plano é linkar estaticamente e não depender da libstdc++ da TV.
 
+## Dados da TV de teste (probe de 19/12/2026)
+
+| Item | Valor |
+| --- | --- |
+| Modelo | LG 55UQ7950PSB, webOS 7.6.0 (webOS 22) |
+| SoC | MediaTek MT5889, 4 núcleos |
+| RAM | 1,5 GB (MemTotal 1,34 GB); só ~120 MB disponíveis com a TV ociosa, mais 921 MB de swap |
+| Kernel | aarch64, mas o **userland é 32-bit ARM** (`lib32-starfish`) |
+| libc | glibc 2.31, loader `/lib/ld-linux.so.3` (indica ABI **softfp**; conferir no M1) |
+| Gráficos | `libEGL`/`libGLESv2` (wrappers pequenos), Wayland com extensões `webos` e `starfish`, socket `/tmp/xdg/wayland-0` (grupo `composit`) |
+| Vídeo | `libNDL_directmedia`, `libNDL_media`, `libplayerAPIs`, GStreamer 1.18, FFmpeg 4.2 (libavcodec 58) |
+| Áudio e entrada | placa ALSA `mlpscardaudio`, libs PulseAudio, `/dev/input/event*` |
+| Armazenamento | rootfs cheio (100%); ~490 MB livres na partição de apps |
+
+Consequência: o alvo do build é **ARM 32-bit (armv7), glibc 2.31**, não arm64.
+
+O probe ainda deixou lacunas, corrigidas em `tools/probe-tv.sh` (rodar de novo): onde está o Cobalt do YouTube (o app oficial é um `stub` em `/mnt/otncabi`), a `libstdc++` da TV e a memória com um vídeo tocando.
+
+## Prior art: Chromium nativo no webOS
+
+[`sarahahzub/WebOS-Chromium`](https://github.com/sarahahzub/WebOS-Chromium) é um Chromium nativo (151 na página que li) que roda como app normal do webOS. O que ele já provou, segundo o README:
+
+- Janela via Ozone/Wayland com as extensões de shell do webOS, GPU pelo EGL/GLES2 direto, sem ANGLE.
+- Vídeo por hardware via NDL DirectMedia, até 1080p60. Sem Widevine.
+- ARMv7 softfp, sysroot da própria TV, `bin/run` em C que segura a conexão de mídia (o webOS só libera mídia ao executável principal do app).
+- Cerca de 138 MB em uso ocioso, com ajustes de memória (`optimize_for_size`, modo lite).
+- Sem sandbox do Chromium (`--no-sandbox`).
+
+Limites para nós: o projeto diz que o código e os patches ainda **não foram publicados** e que a licença própria ainda **não foi definida**. Não podemos copiar nada dele enquanto isso. O caminho é usar como referência de que é possível, entender a arquitetura pelo README e, se fizer sentido, falar com o autor. Ele parte do `webOS-ports/chromium151`, a base de Chromium da própria LG para o webOS.
+
+Outra referência útil para o lançamento e o registro do app nativo: [`Va7dimar/lg-tv-native-os`](https://github.com/Va7dimar/lg-tv-native-os), com achados de SAM e luna-service2 em um cliente Wayland nativo numa TV com root.
+
+Diferença importante: o Chromium deles usa a pilha de mídia do próprio Chromium. O Cobalt usa o **SbPlayer do Starboard**, então o caminho de vídeo (M4) precisa ser reescrito sobre o NDL, não copiado.
+
 ## Marcos
 
 Cada marco só fecha quando roda **na TV**. Nada aqui foi compilado ainda.
@@ -27,7 +61,7 @@ Cada marco só fecha quando roda **na TV**. Nada aqui foi compilado ainda.
 
 ## Riscos principais
 
-- **Memória.** O Cobalt 27 é baseado em Chromium. TVs mais simples têm pouca RAM, e o `probe.txt` mostra o que sobra com o YouTube aberto.
+- **Memória.** Nesta TV só ~120 MB estavam disponíveis ociosa. Um Chromium nativo consegue ficar em torno de 138 MB ocioso em outra TV, com muito ajuste, então é possível mas apertado. Falta medir o Cobalt com vídeo tocando.
 - **Vídeo por hardware** depende de APIs reverse-engineered que variam por SoC e por versão do webOS. Pode funcionar em um modelo e não em outro.
 - **DRM (Widevine).** Fora do escopo inicial. Vídeos comuns do YouTube não precisam, mas parte do conteúdo precisa.
 - **Build.** O Chromium não compila em máquina pequena: precisa de dezenas de GB de disco, bastante RAM e horas. O runner gratuito do GitHub Actions não serve. Será preciso uma máquina grande, local ou alugada.
