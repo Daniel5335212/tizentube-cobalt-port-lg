@@ -40,6 +40,17 @@ echo "-- /media/developer"
 readlink -f /media/developer 2>/dev/null
 df -h /media/developer /media/developer/apps 2>/dev/null
 
+echo "-- RSS por processo (top 20, em kB)"
+for p in /proc/[0-9]*; do
+  n=$(awk '/^Name/{print $2}' "$p/status" 2>/dev/null)
+  r=$(awk '/^VmRSS/{print $2}' "$p/status" 2>/dev/null)
+  [ -n "$r" ] && echo "$r $n"
+done | sort -rn | head -20
+echo "-- /proc/meminfo completo"
+cat /proc/meminfo
+echo "-- requiredMemory declarado por apps do sistema (MB, contagem)"
+grep -h '"requiredMemory"' /usr/palm/applications/*/appinfo.json /mnt/otncabi/usr/palm/applications/*/appinfo.json 2>/dev/null | tr -d ' ,' | sort | uniq -c | sort -rn | head -10
+
 sec "Userland: 32 ou 64 bits, ABI"
 elf_info /bin/sh
 elf_info /bin/busybox
@@ -63,6 +74,12 @@ sec "Midia: NDL / Starfish / GStreamer / ffmpeg"
 ls -la /usr/lib/libNDL* /usr/lib/libplayerAPIs* /usr/lib/libSMP* /usr/lib/libmedia* \
        /usr/lib/libgst* /usr/lib/libav* /usr/lib/libsw* 2>/dev/null
 ls /usr/lib/gstreamer-1.0 2>/dev/null | head -40
+
+sec "GPU: qual driver esta por tras do libEGL"
+ls -la /usr/lib | grep -i -E 'mali|powervr|pvr|gpu|vendor|egl|gles' | head -30
+strings /usr/lib/libEGL.so.1.4 2>/dev/null | grep -i -E '\.so|mali|pvr' | head -10
+find /usr/lib /lib /usr/lib/mali* /vendor -maxdepth 2 \( -iname '*mali*' -o -iname '*pvr*' -o -iname '*gbm*' \) 2>/dev/null | head -20
+ls -la /dev/mali* /dev/dri /dev/pvr* /dev/dma_heap /dev/ion 2>/dev/null
 
 sec "Audio / entrada"
 cat /proc/asound/cards 2>/dev/null
@@ -89,6 +106,9 @@ for d in /usr/palm/applications/youtube* \
   echo "--- $d"; ls -la "$d"; cat "$d/appinfo.json" 2>/dev/null
   echo "-- conteudo (3 niveis)"; find "$d" -maxdepth 3 2>/dev/null | head -60
 done
+echo "-- app oficial do YouTube instalado pela loja (squashfs)"
+ls -la /mnt/lg/appstore/squashfs/apps/youtube.leanback.v4 /mnt/lg/appstore/squashfs/work/youtube.leanback.v4 2>/dev/null | head -40
+cat /mnt/lg/appstore/squashfs/apps/youtube.leanback.v4/appinfo.json 2>/dev/null | head -40
 echo "-- servicos/apps relacionados a YouTube/Cobalt em qualquer lugar"
 find /usr /mnt /opt -maxdepth 6 -iname '*youtube*' 2>/dev/null | head -40
 

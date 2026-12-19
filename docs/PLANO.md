@@ -25,6 +25,15 @@ Alvo: TVs LG **webOS 6 a 8** com root. Base: [`reisxd/TizenTubeCobalt`](https://
 | Áudio e entrada | placa ALSA `mlpscardaudio`, libs PulseAudio, `/dev/input/event*` |
 | Armazenamento | rootfs cheio (100%); ~490 MB livres na partição de apps |
 
+Confirmado na segunda rodada do probe:
+
+- `libstdc++.so.6.0.28` (até `GLIBCXX_3.4.28`) e glibc 2.31: dá para linkar contra a libstdc++ da TV, ou usar a libc++ do Chromium.
+- NDL completo: `libNDL_directmedia`, `libNDL_media`, `libplayerAPIs` e as `_impl`.
+- O app Chromium do sarahahzub declara `requiredMemory: 700` (MB) no `appinfo.json`. É o mecanismo para o webOS liberar memória ao app na hora de abrir, e nosso `.ipk` nativo deve declarar também.
+- Esse app ocupa ~312 MB na TV, dos quais ~100 MB são um arquivo `core.*` de um crash antigo. Há ~510 MB livres para apps.
+- Nenhum arquivo do Cobalt foi encontrado. O YouTube instalado em `/media/developer` é o AdFree (app `web`, v0.5.3), que substitui o oficial. O oficial parece estar em `/mnt/lg/appstore/squashfs/apps/youtube.leanback.v4`, ainda não inspecionado.
+- A TV tinha acabado de reiniciar (3 min ligada) e o YouTube não estava tocando, então a medição de memória ainda não vale.
+
 Consequência: o alvo do build é **ARM 32-bit (armv7), glibc 2.31**, não arm64.
 
 O probe ainda deixou lacunas, corrigidas em `tools/probe-tv.sh` (rodar de novo): onde está o Cobalt do YouTube (o app oficial é um `stub` em `/mnt/otncabi`), a `libstdc++` da TV e a memória com um vídeo tocando.
