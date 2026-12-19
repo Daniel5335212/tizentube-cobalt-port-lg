@@ -51,11 +51,11 @@ Releases (com o `.ipk` anexado) saem ao criar uma tag, por exemplo `git tag v0.6
 
 Pré-requisito: TV LG com **root** e [Homebrew Channel](https://github.com/webosbrew/webos-homebrew-channel).
 
-1. Desinstale o app oficial do YouTube da TV (este app usa o mesmo ID, `youtube.leanback.v4`).
+1. Não precisa desinstalar nada: este app tem ID próprio (`io.github.daniel5335212.ytadfreeptbr`) e aparece como **YouTube AdFree PT-BR**, ao lado de qualquer outro YouTube que você tenha.
 2. Baixe o `.ipk` mais recente em **Releases**.
 3. Instale por um destes caminhos:
    - [Device Manager](https://github.com/webosbrew/dev-manager-desktop): adicione a TV e arraste o `.ipk`.
-   - Linha de comando: `ares-install youtube.leanback.v4_*_all.ipk` (com o `ares-cli` configurado para a TV).
+   - Linha de comando: `ares-install io.github.daniel5335212.ytadfreeptbr_*_all.ipk` (com o `ares-cli` configurado para a TV).
 4. Abra **YouTube AdFree PT-BR** na lista de apps.
 
 Para abrir as configurações dentro do app, aperte o botão **VERDE** do controle. O botão **AZUL** liga e desliga o modo somente áudio.
@@ -67,7 +67,7 @@ Requer Node.js e [pnpm](https://pnpm.io).
 ```sh
 pnpm install
 pnpm run build      # gera ./dist
-pnpm run package    # gera youtube.leanback.v4_<versão>_all.ipk
+pnpm run package    # gera io.github.daniel5335212.ytadfreeptbr_<versão>_all.ipk
 pnpm run deploy     # instala na TV configurada no ares-cli
 ```
 
