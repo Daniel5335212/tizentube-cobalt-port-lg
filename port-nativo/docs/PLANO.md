@@ -13,17 +13,17 @@ Alvo: TVs LG **webOS 6 a 8** com root. Base: [`reisxd/TizenTubeCobalt`](https://
 
 ## Dados da TV de teste (probe de 19/12/2026)
 
-| Item | Valor |
-| --- | --- |
-| Modelo | LG 55UQ7950PSB, webOS 7.6.0 (webOS 22) |
-| SoC | MediaTek MT5889, 4 núcleos |
-| RAM | 1,5 GB (MemTotal 1,34 GB); só ~120 MB disponíveis com a TV ociosa, mais 921 MB de swap |
-| Kernel | aarch64, mas o **userland é 32-bit ARM** (`lib32-starfish`) |
-| libc | glibc 2.31, loader `/lib/ld-linux.so.3` (indica ABI **softfp**; conferir no M1) |
-| Gráficos | `libEGL`/`libGLESv2` (wrappers pequenos), Wayland com extensões `webos` e `starfish`, socket `/tmp/xdg/wayland-0` (grupo `composit`) |
-| Vídeo | `libNDL_directmedia`, `libNDL_media`, `libplayerAPIs`, GStreamer 1.18, FFmpeg 4.2 (libavcodec 58) |
-| Áudio e entrada | placa ALSA `mlpscardaudio`, libs PulseAudio, `/dev/input/event*` |
-| Armazenamento | rootfs cheio (100%); ~490 MB livres na partição de apps |
+| Item            | Valor                                                                                                                                |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| Modelo          | LG 55UQ7950PSB, webOS 7.6.0 (webOS 22)                                                                                               |
+| SoC             | MediaTek MT5889, 4 núcleos                                                                                                           |
+| RAM             | 1,5 GB (MemTotal 1,34 GB); só ~120 MB disponíveis com a TV ociosa, mais 921 MB de swap                                               |
+| Kernel          | aarch64, mas o **userland é 32-bit ARM** (`lib32-starfish`)                                                                          |
+| libc            | glibc 2.31, loader `/lib/ld-linux.so.3` (indica ABI **softfp**; conferir no M1)                                                      |
+| Gráficos        | `libEGL`/`libGLESv2` (wrappers pequenos), Wayland com extensões `webos` e `starfish`, socket `/tmp/xdg/wayland-0` (grupo `composit`) |
+| Vídeo           | `libNDL_directmedia`, `libNDL_media`, `libplayerAPIs`, GStreamer 1.18, FFmpeg 4.2 (libavcodec 58)                                    |
+| Áudio e entrada | placa ALSA `mlpscardaudio`, libs PulseAudio, `/dev/input/event*`                                                                     |
+| Armazenamento   | rootfs cheio (100%); ~490 MB livres na partição de apps                                                                              |
 
 Confirmado na segunda rodada do probe:
 
@@ -58,15 +58,15 @@ Diferença importante: o Chromium deles usa a pilha de mídia do próprio Chromi
 
 Cada marco só fecha quando roda **na TV**. Nada aqui foi compilado ainda.
 
-| # | Marco | Pronto quando |
-| --- | --- | --- |
-| M0 | Levantamento | `probe.txt` da TV analisado: 32/64 bits, glibc, GPU, NDL, Wayland, RAM livre. Toolchain e sysroot escolhidos. |
-| M1 | Build cruzado | `gn gen` e `ninja` geram o binário `cobalt` para `webos-arm` linkando no sysroot da TV. |
-| M2 | Janela e GL | Plataforma `webos-arm` com Wayland e EGL/GLES: aparece a splash do Cobalt na TV. |
-| M3 | Entrada e áudio | Teclas do controle, cursor (Magic Remote) e áudio (ALSA ou Pulse). Dá para navegar no YouTube TV, com vídeo desligado. |
-| M4 | Vídeo | Primeiro por software (ffmpeg do Starboard) só para validar; depois NDL por hardware com punch-out. H.264 primeiro, depois VP9. |
-| M5 | TizenTube | `h5vcc_tizentube` ganha o ramo webOS: versão, arquitetura, marca e modelo, taxa de quadros, user agent. |
-| M6 | Pacote | `.ipk` nativo, `appinfo.json`, comando do `jailer`, DIAL, manifesto para o Homebrew Channel e CI. |
+| #   | Marco           | Pronto quando                                                                                                                   |
+| --- | --------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| M0  | Levantamento    | `probe.txt` da TV analisado: 32/64 bits, glibc, GPU, NDL, Wayland, RAM livre. Toolchain e sysroot escolhidos.                   |
+| M1  | Build cruzado   | `gn gen` e `ninja` geram o binário `cobalt` para `webos-arm` linkando no sysroot da TV.                                         |
+| M2  | Janela e GL     | Plataforma `webos-arm` com Wayland e EGL/GLES: aparece a splash do Cobalt na TV.                                                |
+| M3  | Entrada e áudio | Teclas do controle, cursor (Magic Remote) e áudio (ALSA ou Pulse). Dá para navegar no YouTube TV, com vídeo desligado.          |
+| M4  | Vídeo           | Primeiro por software (ffmpeg do Starboard) só para validar; depois NDL por hardware com punch-out. H.264 primeiro, depois VP9. |
+| M5  | TizenTube       | `h5vcc_tizentube` ganha o ramo webOS: versão, arquitetura, marca e modelo, taxa de quadros, user agent.                         |
+| M6  | Pacote          | `.ipk` nativo, `appinfo.json`, comando do `jailer`, DIAL, manifesto para o Homebrew Channel e CI.                               |
 
 ## Riscos principais
 

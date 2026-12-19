@@ -1,38 +1,93 @@
-# TizenTube Cobalt para LG webOS (port nativo)
+# YouTube AdFree PT-BR (LG webOS)
 
-Port nativo do [TizenTube Cobalt](https://github.com/reisxd/TizenTubeCobalt) para TVs **LG webOS** com root: YouTube sem anúncios, com SponsorBlock, DeArrow, controle de velocidade e escolha de codec.
+YouTube sem anúncios para TVs **LG webOS**, em português do Brasil, com **seleção de codec de vídeo** e controle das **animações da interface**.
 
-> **Status: início do trabalho (M0).** Ainda **não existe build** e **nada foi testado em TV**. Este repo tem o plano, as ferramentas de levantamento e a estrutura. Veja [docs/PLANO.md](docs/PLANO.md).
+É um fork do [`webosbrew/youtube-webos`](https://github.com/webosbrew/youtube-webos) (YouTube AdFree), baseado no commit `f1b3b72` (v0.5.3). Licença **GPL-3.0**, como o projeto original.
 
-## Próximo passo (precisa de você)
+> **Status:** as mudanças foram testadas só em um Chromium de desenvolvimento (filtro de codec e parâmetro de animação).
+> **Ainda não foi testado em uma TV LG.** Ao testar, abra uma issue com o modelo, a versão do webOS e o que funcionou ou não.
 
-Rode na sua TV, com o YouTube aberto, e guarde o resultado:
+## O que tem de diferente do original
+
+| Recurso                 | Detalhe                                                                                                               |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| Interface em PT-BR      | Tela de configurações, notificações e categorias do SponsorBlock. O idioma segue a TV, ou você escolhe em **Idioma**. |
+| **Codec de vídeo**      | `Automático`, `H.264 / AVC` ou `VP9 (sem AV1)`. Veja abaixo.                                                          |
+| **Animações completas** | Liga ou desliga o modo de animação completa da interface do YouTube TV (padrão: ligado).                              |
+
+Todo o resto (bloqueio de anúncios, SponsorBlock, miniaturas melhores, remover Shorts, modo somente áudio) continua igual ao original.
+
+### Como o codec funciona
+
+O YouTube escolhe o formato de acordo com os codecs que o navegador diz suportar. O app intercepta `MediaSource.isTypeSupported`, `canPlayType` e `mediaCapabilities.decodingInfo` e esconde os que você não quer:
+
+| Opção         | O que esconde | Resultado                                      |
+| ------------- | ------------- | ---------------------------------------------- |
+| Automático    | nada          | comportamento original                         |
+| H.264 / AVC   | VP9 e AV1     | usa AVC (normalmente até 1080p)                |
+| VP9 (sem AV1) | AV1           | usa VP9 quando o vídeo tem; senão cai para AVC |
+
+Notas:
+
+- **H.264 e AVC são o mesmo codec**, por isso é uma opção só.
+- Não há opção "forçar AV1": muitos vídeos não têm AV1 e o player falharia. Em `Automático` a TV já usa AV1 se ela decodificar.
+- Mudar o codec **recarrega o app**, porque o YouTube só consulta os codecs no início.
+- Codec com mais de 1080p (4K) costuma exigir VP9 ou AV1.
+
+### Animações
+
+O app abre o YouTube TV com `env_forceFullAnimation=1`, que força a interface animada completa mesmo em TVs que o YouTube considera fracas. Em **Animações completas** você pode desligar isso se a interface estiver pesada. O app recarrega ao mudar.
+
+## Baixar o IPK
+
+O GitHub Actions compila a cada push para `main`. Para pegar o `.ipk` pronto:
+
+1. Aba **Actions** do repo, abra a execução mais recente de **Build & Test**.
+2. Em **Artifacts**, baixe `youtube_adfree_ipk` (um `.zip` com o `.ipk` dentro).
+
+Releases (com o `.ipk` anexado) saem ao criar uma tag, por exemplo `git tag v0.6 && git push origin v0.6`.
+
+## Instalação
+
+Pré-requisito: TV LG com **root** e [Homebrew Channel](https://github.com/webosbrew/webos-homebrew-channel).
+
+1. Desinstale o app oficial do YouTube da TV (este app usa o mesmo ID, `youtube.leanback.v4`).
+2. Baixe o `.ipk` mais recente em **Releases**.
+3. Instale por um destes caminhos:
+   - [Device Manager](https://github.com/webosbrew/dev-manager-desktop): adicione a TV e arraste o `.ipk`.
+   - Linha de comando: `ares-install youtube.leanback.v4_*_all.ipk` (com o `ares-cli` configurado para a TV).
+4. Abra **YouTube AdFree PT-BR** na lista de apps.
+
+Para abrir as configurações dentro do app, aperte o botão **VERDE** do controle. O botão **AZUL** liga e desliga o modo somente áudio.
+
+## Compilar
+
+Requer Node.js e [pnpm](https://pnpm.io).
+
+```sh
+pnpm install
+pnpm run build      # gera ./dist
+pnpm run package    # gera youtube.leanback.v4_<versão>_all.ipk
+pnpm run deploy     # instala na TV configurada no ares-cli
+```
+
+O GitHub Actions compila em todo push para `main`. Para publicar uma release, crie uma tag, por exemplo `git tag v0.6 && git push origin v0.6`.
+
+## Diagnóstico da TV
+
+`tools/probe-tv.sh` coleta (somente leitura) a versão do webOS, o SoC e informações dos apps YouTube instalados:
 
 ```sh
 ssh root@IP_DA_TV 'sh -s' < tools/probe-tv.sh > probe.txt 2>&1
 ```
 
-O script só lê. Ele mostra se o userland é 32 ou 64 bits, a glibc, as libs de gráficos, Wayland e NDL, a RAM livre e como o YouTube oficial está instalado.
+## Créditos
 
-## Estrutura
-
-```
-overlay/   arquivos novos que vão por cima da árvore do TizenTubeCobalt
-patches/   patches sobre arquivos existentes do upstream
-tools/     probe-tv.sh, pull-sysroot.sh, fetch-upstream.sh
-docs/      plano e marcos
-```
-
-## Baixar a árvore do upstream
-
-```sh
-tools/fetch-upstream.sh ../TizenTubeCobalt-src
-```
-
-Baixa o TizenTubeCobalt no commit `295b61e59a` e aplica o overlay e os patches deste repo.
-
-## Licença
-
-Código novo deste repo: Apache-2.0 (como o Starboard). O TizenTubeCobalt e o Cobalt têm as próprias licenças. Os mods do TizenTube (`reisxd/TizenTube`) são GPL-3.0; se forem incluídos no pacote final, o binário distribuído segue a GPL-3.0.
+- [webosbrew/youtube-webos](https://github.com/webosbrew/youtube-webos) e colaboradores, pela base.
+- [SponsorBlock](https://sponsor.ajay.app), pelos dados de segmentos.
 
 Este projeto não é afiliado ao YouTube, à Google nem à LG.
+
+## Port nativo do TizenTube Cobalt
+
+O trabalho de port nativo do [TizenTube Cobalt](https://github.com/reisxd/TizenTubeCobalt) para webOS está em pausa e documentado em [`port-nativo/`](port-nativo/README.md). Ele não é compilado pelo Actions: o build do Chromium/Cobalt precisa de uma máquina grande.

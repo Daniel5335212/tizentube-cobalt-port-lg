@@ -1,0 +1,161 @@
+import { t } from './i18n';
+
+const CONFIG_KEY = 'ytaf-configuration';
+
+/**
+ * Opções de configuração. A descrição exibida vem de i18n (`cfg.<chave>`).
+ * Opções com `choices` são seletores (ciclam com o botão OK) em vez de checkbox.
+ */
+const configOptions = new Map([
+  ['enableAdBlock', { default: true }],
+  ['upgradeThumbnails', { default: false }],
+  ['removeShorts', { default: false }],
+  ['enableSponsorBlock', { default: true }],
+  ['enableSponsorBlockSponsor', { default: true }],
+  ['enableSponsorBlockIntro', { default: true }],
+  ['enableSponsorBlockOutro', { default: true }],
+  ['enableSponsorBlockInteraction', { default: true }],
+  ['enableSponsorBlockSelfPromo', { default: true }],
+  ['enableSponsorBlockMusicOfftopic', { default: true }],
+  ['enableSponsorBlockPreview', { default: false }],
+  ['hideLogo', { default: false }],
+  ['showWatch', { default: false }],
+  ['forceHighResVideo', { default: false }],
+  ['removeEndscreen', { default: false }],
+  ['autoAccountSelect', { default: false }],
+  [
+    'videoCodec',
+    { default: 'auto', choices: ['auto', 'h264', 'vp9'], reload: true }
+  ],
+  ['fullAnimation', { default: true, reload: true }],
+  [
+    'language',
+    { default: 'auto', choices: ['auto', 'pt-BR', 'en'], reload: true }
+  ]
+]);
+
+const defaultConfig = (() => {
+  let ret = {};
+  for (const [k, v] of configOptions) {
+    ret[k] = v.default;
+  }
+  return ret;
+})();
+
+/** @type {Record<string, DocumentFragment>} as const */
+const configFrags = (() => {
+  let ret = {};
+  for (const k of configOptions.keys()) {
+    ret[k] = new DocumentFragment();
+  }
+  return ret;
+})();
+
+function loadStoredConfig() {
+  const storage = window.localStorage.getItem(CONFIG_KEY);
+
+  if (storage === null) {
+    console.info('Config not set; using defaults.');
+    return null;
+  }
+
+  try {
+    return JSON.parse(storage);
+  } catch (err) {
+    console.warn('Error parsing stored config:', err);
+    return null;
+  }
+}
+
+// Use defaultConfig as a prototype so writes to localConfig don't change it.
+let localConfig = loadStoredConfig() ?? Object.create(defaultConfig);
+
+function configExists(key) {
+  return configOptions.has(key);
+}
+
+export function configGetDesc(key) {
+  if (!configExists(key)) {
+    throw new Error('tried to get desc for unknown config key: ' + key);
+  }
+
+  return t('cfg.' + key);
+}
+
+/** @returns {string[] | null} valores possíveis de uma opção de escolha */
+export function configGetChoices(key) {
+  if (!configExists(key)) {
+    throw new Error('tried to get choices for unknown config key: ' + key);
+  }
+
+  return configOptions.get(key).choices ?? null;
+}
+
+export function configGetChoiceLabel(key, value) {
+  return t(`choice.${key}.${value}`);
+}
+
+/** Se a mudança desta opção exige recarregar o app para valer. */
+export function configNeedsReload(key) {
+  return configExists(key) && !!configOptions.get(key).reload;
+}
+
+export function configRead(key) {
+  if (!configExists(key)) {
+    throw new Error('tried to read unknown config key: ' + key);
+  }
+
+  if (localConfig[key] === undefined) {
+    console.warn(
+      'Populating key',
+      key,
+      'with default value',
+      defaultConfig[key]
+    );
+
+    localConfig[key] = defaultConfig[key];
+  }
+
+  return localConfig[key];
+}
+
+export function configWrite(key, value) {
+  if (!configExists(key)) {
+    throw new Error('tried to write unknown config key: ' + key);
+  }
+
+  const oldValue =
+    localConfig[key] !== undefined ? localConfig[key] : defaultConfig[key];
+
+  console.info('Changing key', key, 'from', oldValue, 'to', value);
+  localConfig[key] = value;
+  window.localStorage[CONFIG_KEY] = JSON.stringify(localConfig);
+
+  configFrags[key].dispatchEvent(
+    new CustomEvent('ytafConfigChange', {
+      detail: { key, newValue: value, oldValue }
+    })
+  );
+}
+
+/**
+ * Add a listener for changes in the value of a specified config option
+ * @param {string} key Config option to monitor
+ * @param {(evt: Event) => void} callback Function to be called on change
+ */
+export function configAddChangeListener(key, callback) {
+  const frag = configFrags[key];
+
+  frag.addEventListener('ytafConfigChange', callback);
+}
+
+/**
+ * Remove a listener for changes in the value of a specified config option
+ * @param {string} key Config option to monitor
+ * @param {(evt: Event) => void} callback Function to be called on change
+ */
+export function configRemoveChangeListener(key, callback) {
+  const frag = configFrags[key];
+
+  frag.removeEventListener('ytafConfigChange', callback);
+}
