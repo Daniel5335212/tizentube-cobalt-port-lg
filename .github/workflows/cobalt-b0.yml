@@ -46,10 +46,21 @@ jobs:
           sudo sed -i 's/^          //' /etc/apt/sources.list.d/ports.sources
           sudo apt-get update
           mkdir -p "$HOME/debs" "$HOME/sysroot-armhf"
-          sudo apt-get install -y --download-only -o Dir::Cache::archives="$HOME/debs" \
+          # Não instala: resolve as dependências, baixa os .deb armhf e só extrai.
+          # (os "-dev-bin" são ferramentas do host e não entram no sysroot)
+          pkgs=$(apt-cache depends --recurse --no-recommends --no-suggests \
+            --no-conflicts --no-breaks --no-replaces --no-enhances \
             libglib2.0-dev:armhf libgstreamer1.0-dev:armhf \
             libgstreamer-plugins-base1.0-dev:armhf libegl-dev:armhf libgles-dev:armhf \
-            libwayland-dev:armhf libxkbcommon-dev:armhf
+            libwayland-dev:armhf libxkbcommon-dev:armhf \
+            | grep -E '^[a-z0-9]' | grep -v -- '-dev-bin' | sort -u)
+          echo "$pkgs" | wc -l
+          cd "$HOME/debs"
+          for p in $pkgs; do
+            apt-get download "$p" 2>/dev/null || echo "sem download: $p"
+          done
+          ls | wc -l
+          cd - >/dev/null
           for d in "$HOME"/debs/*.deb; do dpkg -x "$d" "$HOME/sysroot-armhf"; done
           # Stubs do WPEFramework: o gn gen só precisa dos arquivos .pc (os cabeçalhos
           # reais do Thunder não existem aqui; o patch do B1 remove essa dependência).
