@@ -21,7 +21,6 @@ import {
 } from '../config.js';
 import { t } from '../i18n';
 import {
-  resolveCommand,
   showToast,
   showModal,
   buttonItem,
