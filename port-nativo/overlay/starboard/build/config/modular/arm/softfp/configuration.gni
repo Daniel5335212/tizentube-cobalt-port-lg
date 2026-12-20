@@ -1,0 +1,10 @@
+# Overlay do port webOS: o Cobalt só traz a configuração modular ARM "hardfp".
+# A TV LG usa o loader ld-linux.so.3 (ABI softfp), então espelhamos a hardfp
+# apontando para o descritor ABI softfp, que já existe em //starboard/sabi/arm/softfp.
+#
+# Baseado em starboard/build/config/modular/arm/hardfp/configuration.gni
+# (Cobalt, Apache-2.0).
+
+import("//starboard/build/config/modular/configuration.gni")
+
+sabi_path = "//starboard/sabi/arm/softfp/sabi-v$sb_api_version.json"

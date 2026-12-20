@@ -56,10 +56,13 @@ jobs:
         run: |
           sh port-nativo/tools/make-fake-rdk-home.sh "$HOME/fake-rdk" arm-linux-gnueabi- /usr/arm-linux-gnueabi
 
-      - name: gn gen
-        env:
-          RDK_HOME: ${{ github.workspace }}/../../fake-rdk
+      - name: Aplicar overlay do port webOS
         run: |
+          cp -rv port-nativo/overlay/starboard "$HOME/work/src/"
+
+      - name: gn gen
+        run: |
+          set -eo pipefail
           export RDK_HOME="$HOME/fake-rdk"
           cd "$HOME/work/src"
           cat > "$HOME/args.gn" <<'ARGS'
@@ -87,6 +90,6 @@ jobs:
         with:
           name: cobalt-b0-logs
           path: |
-            ~/sync.log
-            ~/gn.log
+            /home/runner/sync.log
+            /home/runner/gn.log
           if-no-files-found: ignore

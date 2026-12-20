@@ -1,0 +1,19 @@
+# Overlay do port webOS. Baseado em starboard/build/config/modular/arm/hardfp/BUILD.gn
+# (Cobalt, Apache-2.0), trocando a ABI de ponto flutuante para softfp.
+
+config("sabi_flags") {
+  cflags = [
+    "-mfloat-abi=softfp",
+    "-target",
+    "armv7a-linux-eabi",
+  ]
+  asmflags = cflags
+}
+
+config("softfp") {
+  configs = [
+    ":sabi_flags",
+    "//starboard/build/config/sabi",
+    "//starboard/build/config/modular/arm",
+  ]
+}
