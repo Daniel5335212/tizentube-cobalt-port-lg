@@ -26,6 +26,7 @@ Primeira versão do fork, baseada em `webosbrew/youtube-webos` v0.5.3.
 - App renomeado para "YouTube AdFree PT-BR".
 
 ## 0.9.2
+
 - Experimento: `userAgent` do appinfo passa de `_TV_O18` (TV de 2018) para `_TV_O22` (webOS 22), para o YouTube servir a interface de TV recente. Se der problema, volte para `_TV_O18`.
 
 ## 0.9.1
