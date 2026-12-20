@@ -23,12 +23,43 @@ jobs:
           sudo docker image prune --all --force || true
           df -h /
 
-      - name: Compilador cruzado ARM (softfp)
+      - name: Compilador cruzado ARM (hardfp, só para validar o pipeline)
         run: |
           sudo apt-get update
-          sudo apt-get install -y g++-arm-linux-gnueabi gcc-arm-linux-gnueabi \
-            libc6-dev-armel-cross pkg-config gperf bison flex python3
-          arm-linux-gnueabi-gcc --version | head -1
+          sudo apt-get install -y g++-arm-linux-gnueabihf gcc-arm-linux-gnueabihf \
+            pkg-config gperf bison flex python3
+          arm-linux-gnueabihf-gcc --version | head -1
+
+      - name: Sysroot armhf (bibliotecas de desenvolvimento)
+        run: |
+          # Restringe as fontes atuais a amd64 e adiciona o repositório ports para armhf.
+          sudo sed -i 's/^Types: deb$/Types: deb\nArchitectures: amd64/' /etc/apt/sources.list.d/ubuntu.sources
+          sudo dpkg --add-architecture armhf
+          sudo tee /etc/apt/sources.list.d/ports.sources >/dev/null <<'PORTS'
+          Types: deb
+          URIs: http://ports.ubuntu.com/ubuntu-ports
+          Suites: noble noble-updates noble-security
+          Components: main universe
+          Architectures: armhf
+          Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg
+          PORTS
+          sudo sed -i 's/^          //' /etc/apt/sources.list.d/ports.sources
+          sudo apt-get update
+          mkdir -p "$HOME/debs" "$HOME/sysroot-armhf"
+          sudo apt-get install -y --download-only -o Dir::Cache::archives="$HOME/debs" \
+            libglib2.0-dev:armhf libgstreamer1.0-dev:armhf \
+            libgstreamer-plugins-base1.0-dev:armhf libegl-dev:armhf libgles-dev:armhf \
+            libwayland-dev:armhf libxkbcommon-dev:armhf
+          for d in "$HOME"/debs/*.deb; do dpkg -x "$d" "$HOME/sysroot-armhf"; done
+          # Stubs do WPEFramework: o gn gen só precisa dos arquivos .pc (os cabeçalhos
+          # reais do Thunder não existem aqui; o patch do B1 remove essa dependência).
+          for pc in WPEFrameworkCore WPEFrameworkDefinitions WPEFrameworkWebSocket; do
+            for dir in "$HOME/sysroot-armhf/usr/lib/arm-linux-gnueabihf/pkgconfig" "$HOME/pc-stubs"; do
+              mkdir -p "$dir"
+              printf 'Name: %s\nDescription: stub\nVersion: 1.0\n' "$pc" > "$dir/$pc.pc"
+            done
+          done
+          du -sh "$HOME/sysroot-armhf"
 
       - name: depot_tools
         run: |
@@ -54,7 +85,7 @@ jobs:
 
       - name: RDK_HOME falso
         run: |
-          sh port-nativo/tools/make-fake-rdk-home.sh "$HOME/fake-rdk" arm-linux-gnueabi- /usr/arm-linux-gnueabi
+          sh port-nativo/tools/make-fake-rdk-home.sh "$HOME/fake-rdk" arm-linux-gnueabihf- "$HOME/sysroot-armhf"
 
       - name: Aplicar overlay do port webOS
         run: |
@@ -71,6 +102,7 @@ jobs:
         run: |
           set -eo pipefail
           export RDK_HOME="$HOME/fake-rdk"
+          export PKG_CONFIG_PATH="$HOME/pc-stubs"
           cd "$HOME/work/src"
           cat > "$HOME/args.gn" <<'ARGS'
           import("//cobalt/build/configs/evergreen_common.gn")
@@ -78,7 +110,7 @@ jobs:
           target_cpu = "arm"
           starboard_target_platform = "rdk-arm"
           rdk_build_with_yocto = false
-          rdk_arm_call_convention = "softfp"
+          rdk_arm_call_convention = "hardfp"
           rdk_starboard_root = "//starboard/contrib/rdk/src"
           rdk_enable_securityagent = false
           rdk_enable_ocdm = false
