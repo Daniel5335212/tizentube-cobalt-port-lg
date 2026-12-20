@@ -60,6 +60,13 @@ jobs:
         run: |
           cp -rv port-nativo/overlay/starboard "$HOME/work/src/"
 
+      - name: Sysroots Debian do Chromium (ARM e host)
+        run: |
+          cd "$HOME/work/src"
+          python3 build/linux/sysroot_scripts/install-sysroot.py --arch=arm
+          python3 build/linux/sysroot_scripts/install-sysroot.py --arch=amd64
+          ls build/linux | grep -i sysroot
+
       - name: gn gen
         run: |
           set -eo pipefail
