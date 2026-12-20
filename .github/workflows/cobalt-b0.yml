@@ -73,7 +73,7 @@ jobs:
           for pc in WPEFrameworkCore WPEFrameworkDefinitions WPEFrameworkWebSocket; do
             for dir in "$HOME/sysroot-armhf/usr/lib/pkgconfig" "$HOME/pc-stubs"; do
               mkdir -p "$dir"
-              printf 'Name: %s\nDescription: stub\nVersion: 1.0\n' "$pc" > "$dir/$pc.pc"
+              printf 'prefix=/usr\nincludedir=${prefix}/include/WPEFramework\nName: %s\nDescription: stub\nVersion: 1.0\nCflags: -I${includedir}\n' "$pc" > "$dir/$pc.pc"
             done
           done
           du -sh "$HOME/sysroot-armhf"
