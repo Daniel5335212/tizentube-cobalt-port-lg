@@ -64,6 +64,29 @@ function applyTectonicAnimation(attempt = 0) {
   cfg.featureSwitches.enableOnScrollLinearAnimation = true;
   cfg.featureSwitches.enableListAnimations = true;
   console.info('[animation] tectonicConfig animation switches enabled');
+
+  if (configRead('startupAnimation')) enableStartupFlags(cfg.featureSwitches);
+}
+
+// Procura, nas chaves do YouTube, as que parecem ligar a animação/som de
+// abertura (logo + "tchu-tchu-dum"). Não existe documentação pública do nome
+// delas, então só mexemos nas que casam com o padrão e registramos todas em
+// `window.__afSplashFlags` (a tela de configurações mostra a lista).
+const SPLASH_RE =
+  /(splash|startup|launch|intro|boot).*(anim|sound|audio|logo|brand|chime)|(anim|sound|audio|brand|chime).*(splash|startup|launch|intro|boot)/i;
+const SPLASH_NEGATIVE_RE = /disable|skip|reduce|legacy|no_/i;
+
+function enableStartupFlags(switches: Record<string, unknown>) {
+  const found: string[] = [];
+  for (const key of Object.keys(switches)) {
+    if (!SPLASH_RE.test(key) || SPLASH_NEGATIVE_RE.test(key)) continue;
+    if (typeof switches[key] === 'boolean') {
+      switches[key] = true;
+      found.push(key);
+    }
+  }
+  (window as unknown as { __afSplashFlags?: string[] }).__afSplashFlags = found;
+  console.info('[animation] startup animation flags:', found);
 }
 
 try {

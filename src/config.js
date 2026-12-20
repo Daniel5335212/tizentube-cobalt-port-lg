@@ -28,6 +28,7 @@ const configOptions = new Map([
     { default: 'auto', choices: ['auto', 'h264', 'vp9'], reload: true }
   ],
   ['fullAnimation', { default: true, reload: true }],
+  ['startupAnimation', { default: true, reload: true }],
   [
     'language',
     { default: 'auto', choices: ['auto', 'pt-BR', 'en'], reload: true }

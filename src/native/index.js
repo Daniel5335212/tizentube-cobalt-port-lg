@@ -50,6 +50,7 @@ const OPTION_KEYS = [
   'enableSponsorBlockPreview',
   'videoCodec',
   'fullAnimation',
+  'startupAnimation',
   'forceHighResVideo',
   'upgradeThumbnails',
   'removeShorts',
@@ -103,6 +104,21 @@ function showSettings(update, selectedIndex) {
       },
       { icon: 'PERSON' },
       [{ customAction: { action: PREFIX + 'SIDEBAR_LIST', parameters: {} } }]
+    )
+  );
+
+  const splash = window.__afSplashFlags;
+  items.push(
+    buttonItem(
+      {
+        title: t('native.splash.title'),
+        subtitle:
+          splash && splash.length
+            ? t('native.splash.found', splash.join(', '))
+            : t('native.splash.none')
+      },
+      { icon: 'INFO' },
+      [{ signalAction: { signal: 'POPUP_BACK' } }]
     )
   );
 

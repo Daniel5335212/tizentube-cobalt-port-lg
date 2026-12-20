@@ -56,6 +56,7 @@ const STRINGS: Record<Lang, Record<string, string>> = {
     'cfg.autoAccountSelect': 'Pular a seleção de conta ao abrir',
     'cfg.videoCodec': 'Codec de vídeo',
     'cfg.fullAnimation': 'Animações completas (interface mais recente)',
+    'cfg.startupAnimation': 'Animação e som de abertura do YouTube',
     'cfg.language': 'Idioma',
 
     // Escolhas
@@ -83,6 +84,10 @@ const STRINGS: Record<Lang, Record<string, string>> = {
     'native.sidebar.updated': 'Sidebar atualizada',
     'native.sidebar.updatedSub': 'Se não aparecer, saia e abra o app de novo.',
     'native.animFlags': 'Animações: {0} recursos internos ativados',
+    'native.splash.title': 'Diagnóstico da animação de abertura',
+    'native.splash.found': 'Chaves encontradas: {0}',
+    'native.splash.none':
+      'Nenhuma chave de abertura encontrada nesta versão do YouTube',
 
     // Avisos
     'hint.videoCodec':
@@ -128,6 +133,7 @@ const STRINGS: Record<Lang, Record<string, string>> = {
     'cfg.autoAccountSelect': 'Bypass initial account selection on startup',
     'cfg.videoCodec': 'Video codec',
     'cfg.fullAnimation': 'Full animations (latest UI)',
+    'cfg.startupAnimation': 'YouTube startup animation and sound',
     'cfg.language': 'Language',
 
     'choice.videoCodec.auto': 'Automatic',
@@ -153,6 +159,9 @@ const STRINGS: Record<Lang, Record<string, string>> = {
     'native.sidebar.updated': 'Sidebar updated',
     'native.sidebar.updatedSub': 'If it does not show up, restart the app.',
     'native.animFlags': 'Animations: {0} internal features enabled',
+    'native.splash.title': 'Startup animation diagnostics',
+    'native.splash.found': 'Keys found: {0}',
+    'native.splash.none': 'No startup keys found in this YouTube version',
 
     'hint.videoCodec':
       'H.264 usually caps playback at 1080p. Changing codec reloads the app.'
