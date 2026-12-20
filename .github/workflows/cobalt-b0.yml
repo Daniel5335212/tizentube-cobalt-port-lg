@@ -58,7 +58,7 @@ jobs:
 
       - name: Aplicar overlay do port webOS
         run: |
-          cp -rv port-nativo/overlay/starboard "$HOME/work/src/"
+          cp -rv port-nativo/overlay/. "$HOME/work/src/"
 
       - name: Sysroots Debian do Chromium (ARM e host)
         run: |
