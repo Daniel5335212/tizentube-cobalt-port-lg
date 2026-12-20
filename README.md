@@ -46,7 +46,7 @@ Esse recurso intercepta as respostas internas do YouTube TV (técnica do TizenTu
 
 ### Animações
 
-O app abre o YouTube TV com `env_forceFullAnimation=1`, que força a interface animada completa mesmo em TVs que o YouTube considera fracas. Além disso, com a opção ligada, o app ativa as flags internas de animação e transição do YouTube TV que vêm desligadas em TVs "fracas" (o console registra quais em `window.__afAnimFlags`). Em **Animações completas** você pode desligar tudo se a interface estiver pesada. O app recarrega ao mudar.
+O app abre o YouTube TV com `env_forceFullAnimation=1`, que força a interface animada completa mesmo em TVs que o YouTube considera fracas. Com a opção ligada, o app também faz o mesmo ajuste do TizenTube no `tectonicConfig` do YouTube: tira o modo de memória limitada e liga as animações de tela, as animações de lista e a rolagem linear suave. Isso pode usar mais memória; se a TV travar, desligue a opção. Além disso, o app ativa as flags internas de animação e transição do YouTube TV que vêm desligadas em TVs "fracas" (o console registra quais em `window.__afAnimFlags`). Em **Animações completas** você pode desligar tudo se a interface estiver pesada. O app recarrega ao mudar.
 
 ## Baixar o IPK
 
