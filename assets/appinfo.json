@@ -19,7 +19,7 @@
     "supportsAudioGuidance": true
   },
   "vendorExtension": {
-    "userAgent": "$browserName$/$browserVersion$ ($platformName$-$platformVersion$), _TV_O18/$firmwareVersion$ (LG, $modelName$, $networkMode$)",
+    "userAgent": "$browserName$/$browserVersion$ ($platformName$-$platformVersion$), _TV_O22/$firmwareVersion$ (LG, $modelName$, $networkMode$)",
     "allowCrossDomain": true
   },
   "deeplinkingParams": "{\"contentTarget\":\"v=$CONTENTID\"}",
