@@ -20,6 +20,8 @@ const COLOR_CHOICES = Object.keys(COLOR_VALUES);
 
 /** Opções vindas do TizenTube, exibidas no painel verde e no menu nativo. */
 export const TIZENTUBE_KEYS = [
+  'roundedKeyboard',
+  'hideSelectedLabel',
   'enableClock',
   'isClock12HourFormat',
   'clockShowSeconds',
@@ -57,6 +59,8 @@ const configOptions = new Map([
     { default: 'auto', choices: ['auto', 'pt-BR', 'en'], reload: true }
   ],
   // Recursos portados do TizenTube
+  ['roundedKeyboard', { default: true }],
+  ['hideSelectedLabel', { default: true }],
   ['enableClock', { default: false }],
   ['isClock12HourFormat', { default: false }],
   ['clockShowSeconds', { default: false }],

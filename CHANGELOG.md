@@ -25,6 +25,10 @@ Primeira versão do fork, baseada em `webosbrew/youtube-webos` v0.5.3.
 - Novo seletor na tela de configurações para opções com mais de dois valores.
 - App renomeado para "YouTube AdFree PT-BR".
 
+## 0.9.1
+
+- Teclado de busca arredondado e opção para esconder o texto "Selecionado" (detecção por padrão; ainda não validado na TV).
+
 ## 0.9.0
 
 - Relógio na tela e cores de fundo (portados do TizenTube), no painel verde e nas Configurações do TizenTube.

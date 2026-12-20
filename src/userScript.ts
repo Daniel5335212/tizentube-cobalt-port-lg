@@ -5,6 +5,7 @@ import './animation';
 import './spinner';
 import './theme';
 import './clock';
+import './ui-tweaks';
 
 import 'whatwg-fetch';
 import './domrect-polyfill';
