@@ -2,6 +2,11 @@
 
 O histórico do projeto original (até a v0.5.3) está em [CHANGELOG.upstream.md](CHANGELOG.upstream.md).
 
+## 0.8.0
+
+- **ID do app agora é `youtube.leanback.v4`**, o mesmo do YouTube AdFree original: o app substitui o YouTube oficial da TV. Desinstale versões antigas com o ID `io.github.daniel5335212.ytadfreeptbr`.
+- Novo indicador de carregamento no estilo Material 3 Expressive (forma que gira e se transforma), desenhado aqui sem ativos do Google. Opção **Indicador de carregamento Material 3 Expressive**.
+
 ## 0.7.0
 
 - Nova entrada **Configurações do TizenTube** dentro de Configurações do YouTube TV, com todas as opções do app.

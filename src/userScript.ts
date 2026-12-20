@@ -2,6 +2,7 @@
 // YouTube consultar o suporte a codecs, então vem primeiro.
 import './codec';
 import './animation';
+import './spinner';
 
 import 'whatwg-fetch';
 import './domrect-polyfill';

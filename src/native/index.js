@@ -51,6 +51,7 @@ const OPTION_KEYS = [
   'videoCodec',
   'fullAnimation',
   'startupAnimation',
+  'm3Spinner',
   'forceHighResVideo',
   'upgradeThumbnails',
   'removeShorts',

@@ -57,6 +57,7 @@ const STRINGS: Record<Lang, Record<string, string>> = {
     'cfg.videoCodec': 'Codec de vídeo',
     'cfg.fullAnimation': 'Animações completas (interface mais recente)',
     'cfg.startupAnimation': 'Animação e som de abertura do YouTube',
+    'cfg.m3Spinner': 'Indicador de carregamento Material 3 Expressive',
     'cfg.language': 'Idioma',
 
     // Escolhas
@@ -134,6 +135,7 @@ const STRINGS: Record<Lang, Record<string, string>> = {
     'cfg.videoCodec': 'Video codec',
     'cfg.fullAnimation': 'Full animations (latest UI)',
     'cfg.startupAnimation': 'YouTube startup animation and sound',
+    'cfg.m3Spinner': 'Material 3 Expressive loading indicator',
     'cfg.language': 'Language',
 
     'choice.videoCodec.auto': 'Automatic',

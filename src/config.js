@@ -29,6 +29,7 @@ const configOptions = new Map([
   ],
   ['fullAnimation', { default: true, reload: true }],
   ['startupAnimation', { default: true, reload: true }],
+  ['m3Spinner', { default: true, reload: true }],
   [
     'language',
     { default: 'auto', choices: ['auto', 'pt-BR', 'en'], reload: true }

@@ -6,11 +6,7 @@ import pkgJson from '../package.json' with { type: 'json' };
 process.exit(
   spawnSync(
     normalize('./node_modules/.bin/ares-install'),
-    [
-      normalize(
-        `./io.github.daniel5335212.ytadfreeptbr_${pkgJson.version}_all.ipk`
-      )
-    ],
+    [normalize(`./youtube.leanback.v4_${pkgJson.version}_all.ipk`)],
     { stdio: 'inherit', shell: true }
   ).status ?? 0
 );

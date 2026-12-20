@@ -14,6 +14,7 @@ YouTube sem anúncios para TVs **LG webOS**, em português do Brasil, com **sele
 | Interface em PT-BR        | Tela de configurações, notificações e categorias do SponsorBlock. O idioma segue a TV, ou você escolhe em **Idioma**. |
 | **Codec de vídeo**        | `Automático`, `H.264 / AVC` ou `VP9 (sem AV1)`. Veja abaixo.                                                          |
 | **Animações completas**   | Liga ou desliga o modo de animação completa da interface do YouTube TV (padrão: ligado).                              |
+| **Carregamento M3**       | Troca o círculo de carregamento do YouTube por uma forma que gira e se transforma (Material 3 Expressive).            |
 | **Configurações nativas** | Entrada **Configurações do TizenTube** dentro de _Configurações_ do próprio YouTube TV, com todas as opções.          |
 | **Canais na sidebar**     | Botão **Adicionar o canal na sidebar** na página de cada canal; a lista é gerenciada nas configurações nativas.       |
 
@@ -61,11 +62,11 @@ Releases (com o `.ipk` anexado) saem ao criar uma tag, por exemplo `git tag v0.6
 
 Pré-requisito: TV LG com **root** e [Homebrew Channel](https://github.com/webosbrew/webos-homebrew-channel).
 
-1. Não precisa desinstalar nada: este app tem ID próprio (`io.github.daniel5335212.ytadfreeptbr`) e aparece como **YouTube AdFree PT-BR**, ao lado de qualquer outro YouTube que você tenha.
+1. Este app usa o mesmo ID do YouTube da TV (`youtube.leanback.v4`), igual ao YouTube AdFree original: ao instalar, ele **substitui o YouTube oficial** e aparece como **YouTube AdFree PT-BR**. Para voltar ao oficial, é só desinstalar este app. Se você instalou versões anteriores com o ID `io.github.daniel5335212.ytadfreeptbr`, desinstale-as antes.
 2. Baixe o `.ipk` mais recente em **Releases**.
 3. Instale por um destes caminhos:
    - [Device Manager](https://github.com/webosbrew/dev-manager-desktop): adicione a TV e arraste o `.ipk`.
-   - Linha de comando: `ares-install io.github.daniel5335212.ytadfreeptbr_*_all.ipk` (com o `ares-cli` configurado para a TV).
+   - Linha de comando: `ares-install youtube.leanback.v4_*_all.ipk` (com o `ares-cli` configurado para a TV).
 4. Abra **YouTube AdFree PT-BR** na lista de apps.
 
 Para abrir as configurações dentro do app, aperte o botão **VERDE** do controle. O botão **AZUL** liga e desliga o modo somente áudio.
@@ -77,7 +78,7 @@ Requer Node.js e [pnpm](https://pnpm.io).
 ```sh
 pnpm install
 pnpm run build      # gera ./dist
-pnpm run package    # gera io.github.daniel5335212.ytadfreeptbr_<versão>_all.ipk
+pnpm run package    # gera youtube.leanback.v4_<versão>_all.ipk
 pnpm run deploy     # instala na TV configurada no ares-cli
 ```
 
