@@ -62,10 +62,16 @@ jobs:
           ls | wc -l
           cd - >/dev/null
           for d in "$HOME"/debs/*.deb; do dpkg -x "$d" "$HOME/sysroot-armhf"; done
+          # O pkg-config.py do Chromium só olha usr/lib/pkgconfig; os pacotes Debian
+          # (multiarch) põem os .pc em usr/lib/arm-linux-gnueabihf/pkgconfig.
+          mkdir -p "$HOME/sysroot-armhf/usr/lib/pkgconfig"
+          for f in "$HOME"/sysroot-armhf/usr/lib/arm-linux-gnueabihf/pkgconfig/*.pc; do
+            ln -sf "$f" "$HOME/sysroot-armhf/usr/lib/pkgconfig/$(basename "$f")"
+          done
           # Stubs do WPEFramework: o gn gen só precisa dos arquivos .pc (os cabeçalhos
           # reais do Thunder não existem aqui; o patch do B1 remove essa dependência).
           for pc in WPEFrameworkCore WPEFrameworkDefinitions WPEFrameworkWebSocket; do
-            for dir in "$HOME/sysroot-armhf/usr/lib/arm-linux-gnueabihf/pkgconfig" "$HOME/pc-stubs"; do
+            for dir in "$HOME/sysroot-armhf/usr/lib/pkgconfig" "$HOME/pc-stubs"; do
               mkdir -p "$dir"
               printf 'Name: %s\nDescription: stub\nVersion: 1.0\n' "$pc" > "$dir/$pc.pc"
             done
