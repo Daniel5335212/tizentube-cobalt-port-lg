@@ -1,0 +1,38 @@
+name: TizenTube userScript (para o YouTube oficial da LG)
+
+# Compila os mods do TizenTube (GPL-3.0) num único userScript.js, para ser
+# anexado ao webOSUserScripts/userScript.js do app oficial (Cobalt Evergreen).
+on:
+  workflow_dispatch:
+
+env:
+  TIZENTUBE_REF: f99945a84ff767bf14ad8c1146e8e3fd49a3d628
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Baixar TizenTube
+        run: |
+          git clone https://github.com/reisxd/TizenTube.git "$HOME/tt"
+          git -C "$HOME/tt" checkout "$TIZENTUBE_REF"
+      - name: Compilar mods
+        run: |
+          cd "$HOME/tt/mods"
+          npm ci
+          npm run build
+          ls -l ../dist
+      - name: Juntar com o instalador
+        run: |
+          mkdir -p out
+          cp "$HOME/tt/dist/userScript.js" out/tizentube-userScript.js
+          cp port-nativo/tools/install-userscript.sh out/
+          sha256sum out/* | tee out/SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tizentube-userscript
+          path: out/
