@@ -6,6 +6,28 @@ const CONFIG_KEY = 'ytaf-configuration';
  * Opções de configuração. A descrição exibida vem de i18n (`cfg.<chave>`).
  * Opções com `choices` são seletores (ciclam com o botão OK) em vez de checkbox.
  */
+/** Cores predefinidas (fácil de escolher com o controle remoto). */
+export const COLOR_VALUES = {
+  default: '',
+  black: '#000000',
+  gray: '#212121',
+  blue: '#0b1d3a',
+  green: '#0c2a1a',
+  purple: '#241238',
+  red: '#3a0d0d'
+};
+const COLOR_CHOICES = Object.keys(COLOR_VALUES);
+
+/** Opções vindas do TizenTube, exibidas no painel verde e no menu nativo. */
+export const TIZENTUBE_KEYS = [
+  'enableClock',
+  'isClock12HourFormat',
+  'clockShowSeconds',
+  'clockHideWhenVideoPlaying',
+  'focusContainerColor',
+  'routeColor'
+];
+
 const configOptions = new Map([
   ['enableAdBlock', { default: true }],
   ['upgradeThumbnails', { default: false }],
@@ -34,6 +56,16 @@ const configOptions = new Map([
     'language',
     { default: 'auto', choices: ['auto', 'pt-BR', 'en'], reload: true }
   ],
+  // Recursos portados do TizenTube
+  ['enableClock', { default: false }],
+  ['isClock12HourFormat', { default: false }],
+  ['clockShowSeconds', { default: false }],
+  ['clockHideWhenVideoPlaying', { default: false }],
+  [
+    'focusContainerColor',
+    { default: 'default', choices: COLOR_CHOICES, reload: false }
+  ],
+  ['routeColor', { default: 'default', choices: COLOR_CHOICES, reload: false }],
   // Canais fixados na sidebar: [{ browseId, title }]. Sem tela própria no
   // painel verde; é gerenciada pelas configurações nativas.
   ['sidebarChannels', { default: [], hidden: true }]

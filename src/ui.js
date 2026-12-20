@@ -7,7 +7,8 @@ import {
   configGetDesc,
   configGetChoices,
   configGetChoiceLabel,
-  configNeedsReload
+  configNeedsReload,
+  TIZENTUBE_KEYS
 } from './config.js';
 import { t } from './i18n';
 import './ui.css';
@@ -174,6 +175,15 @@ function createOptionsPanel() {
   elmContainer.appendChild(createConfigCheckbox('removeEndscreen'));
   elmContainer.appendChild(createConfigCheckbox('autoAccountSelect'));
   elmContainer.appendChild(createConfigCheckbox('fullAnimation'));
+  elmContainer.appendChild(createConfigCheckbox('startupAnimation'));
+  elmContainer.appendChild(createConfigCheckbox('m3Spinner'));
+  for (const key of TIZENTUBE_KEYS) {
+    elmContainer.appendChild(
+      configGetChoices(key)
+        ? createConfigChoice(key)
+        : createConfigCheckbox(key)
+    );
+  }
   elmContainer.appendChild(createConfigChoice('videoCodec'));
 
   const elmCodecHint = document.createElement('small');

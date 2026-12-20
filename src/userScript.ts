@@ -3,6 +3,8 @@
 import './codec';
 import './animation';
 import './spinner';
+import './theme';
+import './clock';
 
 import 'whatwg-fetch';
 import './domrect-polyfill';

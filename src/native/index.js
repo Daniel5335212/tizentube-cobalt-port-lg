@@ -17,7 +17,8 @@ import {
   configGetChoices,
   configGetChoiceLabel,
   configGetDesc,
-  configNeedsReload
+  configNeedsReload,
+  TIZENTUBE_KEYS
 } from '../config.js';
 import { t } from '../i18n';
 import {
@@ -59,7 +60,8 @@ const OPTION_KEYS = [
   'hideLogo',
   'showWatch',
   'autoAccountSelect',
-  'language'
+  'language',
+  ...TIZENTUBE_KEYS
 ];
 
 function getChannels() {
