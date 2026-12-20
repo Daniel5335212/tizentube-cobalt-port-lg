@@ -88,3 +88,39 @@ docs/      este plano
 ```
 
 `tools/fetch-upstream.sh` baixa o TizenTubeCobalt no commit travado e aplica o overlay e os patches.
+
+## Revisão: partir do port RDK (achado no código do TizenTubeCobalt)
+
+O Cobalt 27 do TizenTubeCobalt já traz um port real de Starboard para ARM com Wayland + GStreamer em
+`starboard/contrib/rdk/src/third_party/starboard/rdk` (plataforma `rdk-arm`, Comcast, Apache-2.0).
+Em vez de escrever uma plataforma do zero, a `webos-arm` parte dele. Há uma config pronta no tree
+(`cobalt/build/configs/evergreen-arm-hardfp-rdk`) que serve de modelo.
+
+### O que o port RDK usa e o que acontece na webOS
+
+| Dependência do RDK                                    | Para quê                  | Na webOS (TV 55UQ7950PSB)                                           | Ação                                                         |
+| ----------------------------------------------------- | ------------------------- | ------------------------------------------------------------------- | ------------------------------------------------------------ |
+| Essos (`essos-app.h`)                                 | janela, EGL, teclado/ctrl | não existe; há socket Wayland `/tmp/xdg/wayland-0` + extensão webOS | **trocar** por cliente Wayland + shell webOS                 |
+| GStreamer 1.18 (`gst/*`)                              | decodificar vídeo e áudio | existe, mas não se sabe se há decodificador de hardware             | **testar** pipelines; senão usar NDL (`libNDL_directmedia`)  |
+| Thunder/WPEFramework (`core/JSON.h`, `JSONRPCLink.h`) | serviços RDK              | não existe                                                          | **remover/stubar** (`rdkservices.cc`, `platform_service.cc`) |
+| OpenCDM, securityagent                                | DRM (Widevine via RDK)    | não existe                                                          | **remover** (YouTube sem DRM funciona; premium/filmes não)   |
+| `rfcapi.h`                                            | flags remotas RDK         | não existe                                                          | **stubar**                                                   |
+
+### Marcos revisados
+
+1. **B0 - Pipeline de build.** Máquina de build alugada, checkout do Cobalt na versão fixada, toolchain
+   ARM 32-bit (softfp) com sysroot puxado da TV (`tools/pull-sysroot.sh`). Meta: compilar `rdk-arm` sem
+   alterações até linkar. Ainda não prova nada na TV.
+2. **B1 - `webos-arm` compilando.** Cópia de `rdk/shared` sem Thunder/OpenCDM/rfc; janela e entrada
+   ainda em stub. Meta: binário linka.
+3. **B2 - Janela e entrada.** Cliente Wayland com a extensão webOS (`webos`/`starfish`), EGL/GLES,
+   controle remoto. Meta: tela do YouTube aparece, navega, sem vídeo.
+4. **B3 - Vídeo e áudio.** Primeiro GStreamer; se não houver decodificador de hardware utilizável,
+   NDL via `SbPlayer`. É o marco mais arriscado. Meta: um vídeo toca.
+5. **B4 - Empacotar.** IPK com `appinfo.json`, ID próprio, instalação por SSH.
+6. **B5 - Mods do TizenTube.** Já vêm no TizenTubeCobalt; validar configurações, SponsorBlock, sidebar.
+
+### Requisitos que dependem de você
+
+- Uma VM de build (Linux, 32+ núcleos, 150+ GB de disco) por algumas horas por ciclo.
+- A TV ligada e acessível por SSH para puxar o sysroot e instalar os testes.
