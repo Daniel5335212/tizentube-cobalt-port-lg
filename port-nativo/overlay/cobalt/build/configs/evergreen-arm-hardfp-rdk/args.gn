@@ -1,0 +1,18 @@
+# Overlay do port webOS. Baseado em cobalt/build/configs/evergreen-arm-hardfp-rdk/args.gn
+# (Cobalt, Apache-2.0), com as dependências específicas da RDK desligadas.
+import("//cobalt/build/configs/evergreen_common.gn")
+
+use_asan = false
+target_cpu = "arm"
+starboard_target_platform = "rdk-arm"
+rdk_build_with_yocto = false
+rdk_starboard_root = "//starboard/contrib/rdk/src"
+
+# Sem Thunder/OpenCDM/SecurityAgent na webOS.
+rdk_enable_securityagent = false
+rdk_enable_ocdm = false
+rdk_enable_wpecryptography = false
+rdk_enable_rdkservices_api = false
+
+starboard_level_final_executable_type = "shared_library"
+starboard_level_gtest_target_type = "executable"

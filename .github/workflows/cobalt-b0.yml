@@ -115,30 +115,13 @@ jobs:
           python3 build/linux/sysroot_scripts/install-sysroot.py --arch=amd64
           ls build/linux | grep -i sysroot
 
-      - name: gn gen
+      - name: gn gen (via cobalt/build/gn.py)
         run: |
           set -eo pipefail
           export RDK_HOME="$HOME/fake-rdk"
           export PKG_CONFIG_PATH="$HOME/pc-stubs"
           cd "$HOME/work/src"
-          cat > "$HOME/args.gn" <<'ARGS'
-          import("//cobalt/build/configs/evergreen_common.gn")
-          use_asan = false
-          target_cpu = "arm"
-          starboard_target_platform = "rdk-arm"
-          rdk_build_with_yocto = false
-          rdk_arm_call_convention = "hardfp"
-          rdk_starboard_root = "//starboard/contrib/rdk/src"
-          rdk_enable_securityagent = false
-          rdk_enable_ocdm = false
-          rdk_enable_wpecryptography = false
-          rdk_enable_rdkservices_api = false
-          starboard_level_final_executable_type = "shared_library"
-          starboard_level_gtest_target_type = "executable"
-          ARGS
-          sed -i 's/^          //' "$HOME/args.gn"
-          mkdir -p out/webos && cp "$HOME/args.gn" out/webos/args.gn
-          gn gen out/webos 2>&1 | tee "$HOME/gn.log" | tail -n 60
+          python3 cobalt/build/gn.py -p evergreen-arm-hardfp-rdk -c devel --no-rbe --no-check out/webos 2>&1 | tee "$HOME/gn.log" | tail -n 60
 
       - name: Logs
         if: always()
