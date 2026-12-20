@@ -124,3 +124,26 @@ Em vez de escrever uma plataforma do zero, a `webos-arm` parte dele. Há uma con
 
 - Uma VM de build (Linux, 32+ núcleos, 150+ GB de disco) por algumas horas por ciclo.
 - A TV ligada e acessível por SSH para puxar o sysroot e instalar os testes.
+
+## Achados do B0 (lidos no código, ainda sem compilar)
+
+Lendo `rdk/shared/BUILD.gn`, `config_variables.gni` e `rdk_toolchain.gni` do TizenTubeCobalt:
+
+1. **`RDK_HOME` é obrigatório.** O build faz `assert` se a variável não existir. Ela precisa ter:
+   - compilador em `$RDK_HOME/sysroots/x86_64-rdksdk-linux/usr/bin/arm-rdkmllib32-linux-gnueabi/arm-rdkmllib32-linux-gnueabi-{gcc,g++,strip}`;
+   - sysroot em `$RDK_HOME/sysroots/aarch64-rdk-linux` (o nome fixo diz aarch64 mesmo no `rdk-arm`).
+     **Solução sem mexer no código:** montar um `RDK_HOME` falso, com links para o compilador cruzado `arm-linux-gnueabi-*` (a TV usa `ld-linux.so.3`, isto é, softfp) e o sysroot puxado da TV (`tools/pull-sysroot.sh`). Usar `rdk_arm_call_convention = "softfp"`.
+2. **As chaves `rdk_enable_*` não bastam.** `securityagent`, `ocdm`, `wpecryptography` e `rdkservices` têm chave
+   para desligar, mas `:wpeframework` (`WPEFrameworkCore`) é ligado sempre, e estes arquivos incluem
+   cabeçalhos do Thunder: `rdkservices.cc`, `libcobalt.cc`, `linux_key_mapping.cc`, `accessibility_data.cc`,
+   `system/system_properties_override.cc`, `system/system_sign_with_certification_secret_key.cc`.
+   **B1 precisa de um patch** que isole esses usos (stub) e tire `:wpeframework` da lista de `configs`.
+3. **Essos é ligado diretamente:** `libs = [ "essos", ... ]`, `application_rdk.h`, `system/system_egl.cc`,
+   `ess_input.cc`, `graphics.cc` e a pasta `window/`. É a parte a reescrever em Wayland (B2).
+4. **GStreamer, glib:** o BUILD usa `pkg-config` com o sysroot (`-s <sysroot> -a arm`). O sysroot da TV
+   precisa trazer os `.pc` e os cabeçalhos de desenvolvimento, que o firmware **não** inclui. Será preciso
+   obtê-los de um Linux ARM compatível (glibc 2.31, GStreamer 1.18) e, para o link final, usar as `.so` reais da TV.
+5. **Compilador:** a toolchain RDK usa `is_clang = false` (GCC).
+
+Próximo passo concreto: script que monta o `RDK_HOME` falso + patch do B1 + workflow que roda `gn gen` e
+compila só a biblioteca da plataforma (falha rápido, antes do build completo).
