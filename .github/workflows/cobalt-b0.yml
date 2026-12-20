@@ -1,0 +1,92 @@
+name: Cobalt - B0 (gn gen + plataforma)
+
+# Primeira tentativa de configurar o build do port RDK do TizenTubeCobalt com
+# compilador cruzado ARM comum. Falhar aqui é esperado: cada erro mostra o
+# próximo ajuste. Veja docs em port-nativo/docs/PLANO.md.
+on:
+  workflow_dispatch:
+
+env:
+  COBALT_SHA: 295b61e59a11716d0e2050a018b0ae7ac2b90c90
+
+jobs:
+  b0:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Liberar disco
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android \
+            /opt/hostedtoolcache/CodeQL /usr/local/share/boost "$AGENT_TOOLSDIRECTORY" || true
+          sudo docker image prune --all --force || true
+          df -h /
+
+      - name: Compilador cruzado ARM (softfp)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y g++-arm-linux-gnueabi gcc-arm-linux-gnueabi \
+            libc6-dev-armel-cross pkg-config gperf bison flex python3
+          arm-linux-gnueabi-gcc --version | head -1
+
+      - name: depot_tools
+        run: |
+          git clone --depth 1 https://chromium.googlesource.com/chromium/tools/depot_tools.git "$HOME/depot_tools"
+          echo "$HOME/depot_tools" >> "$GITHUB_PATH"
+
+      - name: Baixar o código (gclient sync)
+        run: |
+          mkdir -p "$HOME/work" && cd "$HOME/work"
+          cat > .gclient <<GCLIENT
+          solutions = [{
+            "name": "src",
+            "url": "https://github.com/reisxd/TizenTubeCobalt.git@${COBALT_SHA}",
+            "managed": False,
+            "custom_deps": {},
+            "deps_file": "DEPS",
+          }]
+          GCLIENT
+          sed -i 's/^          //' .gclient
+          gclient sync --no-history -D > "$HOME/sync.log" 2>&1 || echo "sync terminou com erro"
+          tail -n 40 "$HOME/sync.log"
+          du -sh "$HOME/work/src" || true
+
+      - name: RDK_HOME falso
+        run: |
+          sh port-nativo/tools/make-fake-rdk-home.sh "$HOME/fake-rdk" arm-linux-gnueabi- /usr/arm-linux-gnueabi
+
+      - name: gn gen
+        env:
+          RDK_HOME: ${{ github.workspace }}/../../fake-rdk
+        run: |
+          export RDK_HOME="$HOME/fake-rdk"
+          cd "$HOME/work/src"
+          cat > "$HOME/args.gn" <<'ARGS'
+          import("//cobalt/build/configs/evergreen_common.gn")
+          use_asan = false
+          target_cpu = "arm"
+          starboard_target_platform = "rdk-arm"
+          rdk_build_with_yocto = false
+          rdk_arm_call_convention = "softfp"
+          rdk_starboard_root = "//starboard/contrib/rdk/src"
+          rdk_enable_securityagent = false
+          rdk_enable_ocdm = false
+          rdk_enable_wpecryptography = false
+          rdk_enable_rdkservices_api = false
+          starboard_level_final_executable_type = "shared_library"
+          starboard_level_gtest_target_type = "executable"
+          ARGS
+          sed -i 's/^          //' "$HOME/args.gn"
+          mkdir -p out/webos && cp "$HOME/args.gn" out/webos/args.gn
+          gn gen out/webos 2>&1 | tee "$HOME/gn.log" | tail -n 60
+
+      - name: Logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cobalt-b0-logs
+          path: |
+            ~/sync.log
+            ~/gn.log
+          if-no-files-found: ignore
