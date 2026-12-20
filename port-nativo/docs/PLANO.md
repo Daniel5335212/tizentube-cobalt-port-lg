@@ -147,3 +147,27 @@ Lendo `rdk/shared/BUILD.gn`, `config_variables.gni` e `rdk_toolchain.gni` do Tiz
 
 Próximo passo concreto: script que monta o `RDK_HOME` falso + patch do B1 + workflow que roda `gn gen` e
 compila só a biblioteca da plataforma (falha rápido, antes do build completo).
+
+## Resultado do B0 (Actions, 20/12/2026)
+
+Rodando `.github/workflows/cobalt-b0.yml` num runner gratuito (código do TizenTubeCobalt `295b61e`):
+
+- **Download:** `gclient sync` com hooks leva cerca de 5 min. O disco sobra (145 GB, 114 GB livres após limpeza).
+- **`gn gen`: passa.** "Made 29809 targets from 4138 files", usando `cobalt/build/gn.py` com o `args.gn` do overlay.
+  Foi preciso, via overlay (sem alterar o código do Cobalt):
+  1. configuração modular ARM `softfp` (só existia `hardfp`);
+  2. sysroots Debian do Chromium (`install-sysroot.py --arch=arm|amd64`);
+  3. `BUILD.gn` do módulo `h5vcc_tizen_tube`, que dependia sempre do Starboard do Android;
+  4. `.pc` do WPEFramework como stubs (com `Cflags`, senão o GN reclama);
+  5. um sysroot armhf montado de `.deb` do Ubuntu (glib, GStreamer, EGL, GLES, Wayland).
+- **Compilação das fontes da plataforma (`starboard_platform_sources`):** 41 s, **3 arquivos com erro**:
+  | Arquivo | Erro | Causa | Marco |
+  | ------------------------------------------ | ---------------------------- | ------------------ | ----- |
+  | `rdk/shared/application_rdk.h` (9 inclusões) | `essos-app.h` não encontrado | janela/entrada Essos | B2 |
+  | `rdk/shared/system/system_properties_override.cc` | `core/JSON.h` não encontrado | Thunder | B1 |
+  | `rdk/shared/linux_key_mapping.cc` | `core/JSON.h` não encontrado | Thunder | B1 |
+  São erros fatais de `#include`; ao corrigi-los, podem aparecer outros nos mesmos arquivos.
+
+**Limites desta validação:** foi com ABI **hardfp** (armhf) só para validar o pipeline; a TV é softfp.
+Usou `--no-check` (sem a checagem de cabeçalhos do GN) e compilou **só a biblioteca da plataforma**, não o
+Cobalt inteiro, nada foi linkado e nada rodou na TV. O tempo de compilar o resto (Chromium/V8) não foi medido.
