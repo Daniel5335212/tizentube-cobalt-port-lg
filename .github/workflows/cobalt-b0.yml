@@ -123,6 +123,22 @@ jobs:
           cd "$HOME/work/src"
           python3 cobalt/build/gn.py -p evergreen-arm-hardfp-rdk -c devel --no-rbe --no-check out/webos 2>&1 | tee "$HOME/gn.log" | tail -n 60
 
+      - name: Compilar as fontes da plataforma (coleta todos os erros)
+        continue-on-error: true
+        run: |
+          export RDK_HOME="$HOME/fake-rdk"
+          export PKG_CONFIG_PATH="$HOME/pc-stubs"
+          cd "$HOME/work/src"
+          TC='//starboard/contrib/rdk/src/third_party/starboard/rdk/arm/toolchain:starboard'
+          T="//starboard/contrib/rdk/src/third_party/starboard/rdk/shared:starboard_platform_sources($TC)"
+          gn outputs out/webos "$T" | head -n 3 || true
+          # -k 0: não para no primeiro erro; juntamos todos para planejar os patches.
+          autoninja -C out/webos -k 0 $(gn outputs out/webos "$T") > "$HOME/build.log" 2>&1 || true
+          echo "== arquivos com erro =="
+          grep -E "error:" "$HOME/build.log" | sed -E 's/:[0-9]+:[0-9]+:.*//' | sort | uniq -c | sort -rn | head -40
+          echo "== primeiros erros =="
+          grep -E "error:" "$HOME/build.log" | head -n 40
+
       - name: Logs
         if: always()
         uses: actions/upload-artifact@v4
@@ -131,4 +147,5 @@ jobs:
           path: |
             /home/runner/sync.log
             /home/runner/gn.log
+            /home/runner/build.log
           if-no-files-found: ignore
