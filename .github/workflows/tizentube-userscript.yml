@@ -21,6 +21,13 @@ jobs:
         run: |
           git clone https://github.com/reisxd/TizenTube.git "$HOME/tt"
           git -C "$HOME/tt" checkout "$TIZENTUBE_REF"
+      - name: Desligar o Fix UI por padrão (deixava o visual antigo no webOS)
+        run: |
+          cd "$HOME/tt/mods"
+          grep -n "enableFixedUI" config.js
+          sed -i "s/enableFixedUI: (window.h5vcc) ? false : true,/enableFixedUI: false,/" config.js
+          grep -n "enableFixedUI" config.js
+          grep -q "enableFixedUI: false," config.js
       - name: Compilar mods
         run: |
           cd "$HOME/tt/mods"
