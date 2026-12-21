@@ -79,7 +79,13 @@
 
   // A linha divisória do menu não vem nos dados do YouTube para este app:
   // desenha uma linha antes do 5º item (depois de Biblioteca).
-  var DIV_STYLE = 'box-shadow:0 -3px 0 rgba(255,255,255,.35);margin-top:18px;';
+  // Linha só com o menu aberto (largo): classe af-div-on no 5º item.
+  var css = document.createElement('style');
+  css.textContent =
+    '.af-div-on{position:relative!important;margin-top:40px!important;}' +
+    '.af-div-on::before{content:"";position:absolute;left:0;right:0;top:-21px;height:2px;background:rgba(255,255,255,.35);pointer-events:none;}';
+  (document.head || document.documentElement).appendChild(css);
+
   function drawDivider() {
     try {
       var all = document.querySelectorAll('*');
@@ -95,10 +101,12 @@
           entries.push(all[i]);
         }
       }
-      if (entries.length > 5 && !entries[4].__afDiv) {
-        entries[4].__afDiv = true;
-        entries[4].style.cssText += DIV_STYLE;
-      }
+      if (entries.length < 6) return;
+      var el = entries[4];
+      var open = entries[0].offsetWidth > 250;
+      var has = el.classList.contains('af-div-on');
+      if (open && !has) el.classList.add('af-div-on');
+      else if (!open && has) el.classList.remove('af-div-on');
     } catch (e) {}
   }
   var divTimer = null;
