@@ -27,13 +27,32 @@ jobs:
           npm ci
           npm run build
           ls -l ../dist
-      - name: Empacotar o app TizenTube LG
+      - name: Empacotar o app TizenTube LG e as variantes antigas
         run: |
           mkdir -p out
           mkdir -p tizentube-lg/webOSUserScripts
           cp "$HOME/tt/dist/userScript.js" tizentube-lg/webOSUserScripts/userScript.js
           pnpm exec ares-package -n tizentube-lg
           cp com.tizentube.lg_*_all.ipk out/
+          python3 - <<'PY'
+          import json, shutil
+          variants = {
+            'lg2017': ('TizenTube LG 2017', 'Mozilla/5.0 (Web0S; Linux/SmartTV) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/38.0.2125.122 Safari/537.36 WebAppManager'),
+            'lg2019': ('TizenTube LG 2019', 'Mozilla/5.0 (Web0S; Linux/SmartTV) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/53.0.2785.34 Safari/537.36 WebAppManager'),
+          }
+          for k, (title, ua) in variants.items():
+              d = 'var-' + k
+              shutil.copytree('tizentube-lg', d)
+              a = json.load(open(d + '/appinfo.json'))
+              a['id'] = 'com.tizentube.' + k
+              a['title'] = title
+              a['vendorExtension']['userAgent'] = ua
+              json.dump(a, open(d + '/appinfo.json', 'w'), indent=2)
+          PY
+          for k in lg2017 lg2019; do
+            pnpm exec ares-package -n var-$k
+          done
+          cp com.tizentube.lg20*_all.ipk out/
           sha256sum out/* | tee out/SHA256SUMS
       - uses: actions/upload-artifact@v4
         with:
