@@ -30,6 +30,7 @@ jobs:
       - name: Empacotar o app TizenTube LG
         run: |
           mkdir -p out
+          mkdir -p tizentube-lg/webOSUserScripts
           cp "$HOME/tt/dist/userScript.js" tizentube-lg/webOSUserScripts/userScript.js
           pnpm exec ares-package -n tizentube-lg
           cp com.tizentube.lg_*_all.ipk out/
