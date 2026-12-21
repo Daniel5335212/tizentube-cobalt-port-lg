@@ -38,12 +38,13 @@ jobs:
         run: |
           mkdir -p out
           mkdir -p tizentube-lg/webOSUserScripts
-          cp "$HOME/tt/dist/userScript.js" tizentube-lg/webOSUserScripts/userScript.js
+          cat tizentube-lg/backkey.js "$HOME/tt/dist/userScript.js" > tizentube-lg/webOSUserScripts/userScript.js
           pnpm exec ares-package -n tizentube-lg
           cp com.tizentube.lg_*_all.ipk out/
           python3 - <<'PY'
           import json, shutil
           variants = {
+            'lgwebosua': ('TizenTube LG (UA webOS)', 'Mozilla/5.0 (Web0S; Linux/SmartTV) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/94.0.4606.128 Safari/537.36 WebAppManager'),
             'lg2017': ('TizenTube LG 2017', 'Mozilla/5.0 (Web0S; Linux/SmartTV) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/38.0.2125.122 Safari/537.36 WebAppManager'),
             'lg2019': ('TizenTube LG 2019', 'Mozilla/5.0 (Web0S; Linux/SmartTV) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/53.0.2785.34 Safari/537.36 WebAppManager'),
           }
@@ -56,7 +57,7 @@ jobs:
               a['vendorExtension']['userAgent'] = ua
               json.dump(a, open(d + '/appinfo.json', 'w'), indent=2)
           PY
-          for k in lg2017 lg2019; do
+          for k in lgwebosua lg2017 lg2019; do
             pnpm exec ares-package -n var-$k
           done
           cp com.tizentube.lg20*_all.ipk out/
