@@ -38,7 +38,7 @@ jobs:
         run: |
           mkdir -p out
           mkdir -p tizentube-lg/webOSUserScripts
-          cat tizentube-lg/backkey.js "$HOME/tt/dist/userScript.js" > tizentube-lg/webOSUserScripts/userScript.js
+          cat tizentube-lg/backkey.js "$HOME/tt/dist/userScript.js" tizentube-lg/guide-layout.js > tizentube-lg/webOSUserScripts/userScript.js
           pnpm exec ares-package -n tizentube-lg
           cp com.tizentube.lg_*_all.ipk out/
           python3 - <<'PY'
