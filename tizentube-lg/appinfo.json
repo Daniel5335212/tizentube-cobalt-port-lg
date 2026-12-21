@@ -19,7 +19,7 @@
     "supportsAudioGuidance": true
   },
   "vendorExtension": {
-    "userAgent": "$browserName$/$browserVersion$ ($platformName$-$platformVersion$), _TV_O18/$firmwareVersion$ (LG, $modelName$, $networkMode$)",
+    "userAgent": "Mozilla/5.0 (Linux armeabi-v7a; Android 12) Cobalt/25.lts.30.1034958-gold (unlike Gecko) v8/8.8.278.17-jit gles Starboard/15, TCL_ATV_merak_2023/STT2.221228.001 (TCL, Smart TV Pro) com.google.android.youtube.tv/5.30.301",
     "allowCrossDomain": true
   },
   "deeplinkingParams": "{\"contentTarget\":\"v=$CONTENTID\"}",
@@ -33,5 +33,5 @@
   "disableBackHistoryAPI": true,
   "supportGIP": true,
   "wolwowlan": true,
-  "version": "1.0.0"
+  "version": "1.0.1"
 }
