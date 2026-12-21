@@ -109,6 +109,39 @@
       else if (!open && has) el.classList.remove('af-div-on');
     } catch (e) {}
   }
+  // Diagnóstico temporário (40 s): tags relacionadas ao menu e suas larguras.
+  function showDiag() {
+    try {
+      var d = document.createElement('pre');
+      d.style.cssText =
+        'position:fixed;left:2%;top:2%;right:2%;z-index:2147483647;background:rgba(0,0,0,.88);color:#fff;font:18px monospace;padding:10px;white-space:pre-wrap;word-break:break-all;max-height:60%;overflow:hidden;';
+      document.documentElement.appendChild(d);
+      var n = 0;
+      var iv = setInterval(function () {
+        n++;
+        var seen = {};
+        var all = document.querySelectorAll('*');
+        for (var i = 0; i < all.length; i++) {
+          var t = all[i].tagName.toLowerCase();
+          if (/guide|entry|nav|menu|drawer|sidebar/.test(t)) {
+            if (!seen[t])
+              seen[t] = { c: 0, w: all[i].offsetWidth, h: all[i].offsetHeight };
+            seen[t].c++;
+          }
+        }
+        var lines = Object.keys(seen).map(function (k) {
+          return k + ' x' + seen[k].c + ' ' + seen[k].w + 'x' + seen[k].h;
+        });
+        d.textContent = '[' + n + 's] ' + lines.join('\n');
+        if (n >= 40) {
+          clearInterval(iv);
+          d.parentNode && d.parentNode.removeChild(d);
+        }
+      }, 1000);
+    } catch (e) {}
+  }
+  setTimeout(showDiag, 6000);
+
   var divTimer = null;
   function scheduleDivider() {
     if (divTimer) return;
