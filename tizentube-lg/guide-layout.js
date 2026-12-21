@@ -77,6 +77,39 @@
     return r;
   }
 
+  // Diagnóstico temporário: mostra a estrutura do menu por 20 s.
+  var shown = false;
+  function diag(r) {
+    if (shown) return;
+    shown = true;
+    try {
+      var out = r.items
+        .map(function (it, i) {
+          var keys = Object.keys(it);
+          var s = it.guideSectionRenderer;
+          if (!s) return i + ': ' + keys.join(',');
+          var skeys = Object.keys(s).filter(function (k) {
+            return k !== 'items' && k !== 'originalItems';
+          });
+          var titles = s.items.map(function (x) {
+            var k = Object.keys(x)[0];
+            return k === 'guideEntryRenderer' ? titleOf(x) : '<' + k + '>';
+          });
+          return i + ': [' + skeys.join(',') + '] ' + titles.join(' | ');
+        })
+        .join('\n');
+      var d = document.createElement('pre');
+      d.style.cssText =
+        'position:fixed;left:2%;bottom:2%;right:2%;z-index:2147483647;background:rgba(0,0,0,.85);color:#fff;font:20px monospace;padding:12px;white-space:pre-wrap;word-break:break-all;';
+      d.textContent = out.slice(0, 1800);
+      if (typeof console !== 'undefined' && false) console.log(out);
+      document.documentElement.appendChild(d);
+      setTimeout(function () {
+        d.parentNode && d.parentNode.removeChild(d);
+      }, 20000);
+    } catch (e) {}
+  }
+
   var prev = JSON.parse;
   JSON.parse = function () {
     var r = prev.apply(this, arguments);
@@ -88,7 +121,10 @@
         r.items[0].guideSectionRenderer &&
         Array.isArray(r.items[0].guideSectionRenderer.items)
       ) {
-        return layout(r);
+        var raw = prev.call(JSON, JSON.stringify(r));
+        var res = layout(r);
+        diag(raw);
+        return res;
       }
     } catch (e) {}
     return r;
