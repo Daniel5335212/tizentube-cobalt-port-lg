@@ -103,3 +103,7 @@ Este projeto não é afiliado ao YouTube, à Google nem à LG.
 ## Port nativo do TizenTube Cobalt
 
 O trabalho de port nativo do [TizenTube Cobalt](https://github.com/reisxd/TizenTubeCobalt) para webOS está em pausa e documentado em [`port-nativo/`](port-nativo/README.md). Ele não é compilado pelo Actions: o build do Chromium/Cobalt precisa de uma máquina grande.
+
+## Créditos do ícone
+
+O ícone do app "TizenTube LG" é o ícone do projeto [TizenTube](https://github.com/reisxd/TizenTube) (GPL-3.0, Reis Can), com o texto "webOS TV" acrescentado. Este projeto não é afiliado ao TizenTube, à LG nem ao Google.
