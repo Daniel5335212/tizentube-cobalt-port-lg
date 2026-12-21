@@ -1,7 +1,7 @@
-name: TizenTube userScript (para o YouTube oficial da LG)
+name: TizenTube LG (IPK)
 
 # Compila os mods do TizenTube (GPL-3.0) num único userScript.js, para ser
-# anexado ao webOSUserScripts/userScript.js do app oficial (Cobalt Evergreen).
+# usado como webOSUserScripts/userScript.js de um app web novo (com.tizentube.lg).
 on:
   workflow_dispatch:
 
@@ -27,16 +27,14 @@ jobs:
           npm ci
           npm run build
           ls -l ../dist
-      - name: Juntar com o instalador
+      - name: Empacotar o app TizenTube LG
         run: |
           mkdir -p out
-          cp "$HOME/tt/dist/userScript.js" out/tizentube-userScript.js
-          cp tizentube-installer/install-userscript.sh out/
-          cp "$HOME/tt/dist/userScript.js" tizentube-installer/tizentube-userScript.js
-          pnpm exec ares-package -n tizentube-installer
-          cp com.tizentube.installer_*_all.ipk out/
+          cp "$HOME/tt/dist/userScript.js" tizentube-lg/webOSUserScripts/userScript.js
+          pnpm exec ares-package -n tizentube-lg
+          cp com.tizentube.lg_*_all.ipk out/
           sha256sum out/* | tee out/SHA256SUMS
       - uses: actions/upload-artifact@v4
         with:
-          name: tizentube-userscript
+          name: tizentube-lg-ipk
           path: out/
