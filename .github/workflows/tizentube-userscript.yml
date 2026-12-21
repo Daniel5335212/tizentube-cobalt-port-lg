@@ -13,6 +13,7 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup-env
       - uses: actions/setup-node@v4
         with:
           node-version: 20
@@ -30,7 +31,10 @@ jobs:
         run: |
           mkdir -p out
           cp "$HOME/tt/dist/userScript.js" out/tizentube-userScript.js
-          cp port-nativo/tools/install-userscript.sh out/
+          cp tizentube-installer/install-userscript.sh out/
+          cp "$HOME/tt/dist/userScript.js" tizentube-installer/tizentube-userScript.js
+          pnpm exec ares-package -n tizentube-installer
+          cp com.tizentube.installer_*_all.ipk out/
           sha256sum out/* | tee out/SHA256SUMS
       - uses: actions/upload-artifact@v4
         with:
