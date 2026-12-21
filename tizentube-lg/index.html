@@ -3,10 +3,43 @@
   <head>
     <meta charset="utf-8" />
     <title>TizenTube LG</title>
-    <script>
-      location.replace(
-        'https://www.youtube.com/tv?env_forceFullAnimation=1&env_enableWebSpeech=1&env_enableVoice=1#/'
-      );
-    </script>
+    <style>
+      body {
+        background: #111;
+        color: #fff;
+        font: 28px sans-serif;
+        padding: 40px;
+        word-break: break-all;
+      }
+    </style>
   </head>
+  <body>
+    <h2>TizenTube LG - diagnóstico (12 s)</h2>
+    <p>navigator.userAgent:</p>
+    <p id="a"></p>
+    <p>User-Agent que o servidor recebeu:</p>
+    <p id="b">carregando...</p>
+    <script>
+      document.getElementById('a').textContent = navigator.userAgent;
+      try {
+        fetch('https://httpbin.org/user-agent')
+          .then(function (r) {
+            return r.text();
+          })
+          .then(function (t) {
+            document.getElementById('b').textContent = t;
+          })
+          .catch(function (e) {
+            document.getElementById('b').textContent = 'erro: ' + e;
+          });
+      } catch (e) {
+        document.getElementById('b').textContent = 'erro: ' + e;
+      }
+      setTimeout(function () {
+        location.replace(
+          'https://www.youtube.com/tv?env_forceFullAnimation=1&env_enableWebSpeech=1&env_enableVoice=1#/'
+        );
+      }, 12000);
+    </script>
+  </body>
 </html>
